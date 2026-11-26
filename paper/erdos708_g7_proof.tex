@@ -117,7 +117,7 @@ For every seven-element set $A \subset \Z_{\ge 2}$ and every interval $I$ of $M 
 \end{theorem}
 \end{accentbox}
 
-For every valid target set and every starting point of the interval, nine positions are always sufficient; Section~\ref{sec:witness} rules out eight. The upper bound is a computer-assisted proof across three regimes: $M \le 512$ and $513 \le M \le 12\,347$ are discharged by exhaustive finite certificates, while $M \ge 12\,348$ is proved by structural reductions combined with finite checks independent of the interval location. The only external small-order values used are $g(1), \ldots, g(5) = 1, 2, 4, 5, 6$, due to Tripodo~\cite{tripodo2026} (Theorem~1.6 and the historical results cited therein); the global six-modulus bound $g(6) \le 8$ is proved internally here. This note and the accompanying verification bundle have not yet undergone independent third-party peer review.
+For every valid target set and every starting point of the interval, nine positions are always sufficient; Section~\ref{sec:witness} rules out eight. The upper bound is a computer-assisted proof across three regimes: $M \le 512$ and $513 \le M \le 12\,347$ are discharged by exhaustive finite certificates, while $M \ge 12\,348$ is proved by structural reductions combined with finite checks independent of the interval location. The only external small-order values used are $g(1), \ldots, g(5) = 1, 2, 4, 5, 6$, due to Tripodo~\cite{tripodo2026} (Theorem~1.6 and the historical results cited therein); the global six-modulus bound $g(6) \le 8$ is proved internally here. Furthermore, all analytic reductions, the lower-bound witness, and two finite combinatorial checks (all $792$ cofactor multisets and all integer partitions of $7$) are machine-checked in Lean~4 (Section~\ref{sec:lean}). This note and the accompanying verification bundle have not yet undergone independent third-party peer review.
 
 \section{An Interval Requiring Nine Positions}\label{sec:witness}
 
@@ -322,9 +322,35 @@ where $\prod_{j=1}^8 d_j = \prod A$ and $\gcd(\prod_{i<j} d_i, d_j) \le \fl{516/
 
 Combining Section~\ref{sec:small} ($M \le 512$), Section~\ref{sec:gap} ($513 \le M \le 12\,347$), and Sections~\ref{sec:large}--\ref{sec:multigraphs} ($M \ge 12\,348$), we conclude $\tau(A, I) \le 9$ for all $M \ge 8$ (note that seven distinct integers $\ge 2$ automatically force $M \ge 8$). Together with the explicit $9$-position witness in Section~\ref{sec:witness}, this establishes Theorem~\ref{thm:g7}: $g(7) = 9$.
 
+\section{Lean 4 Formalization}\label{sec:lean}
+
+To independently audit all logical reductions, case splits, and algebraic bounds, the architecture of this proof has been formalized in Lean~4 (\texttt{v4.36.0}) with Mathlib4 (\texttt{v4.36.0}) inside \texttt{formalization/} ($8$ files, $5\,060$ lines; Table~\ref{tab:lean}). The entire project builds cleanly under \texttt{lake build} with zero occurrences of \texttt{sorry}, \texttt{admit}, \texttt{native\_decide}, or custom global axioms.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}lrl@{}}
+\toprule
+Module (\texttt{Erdos708/}) & Lines & Key Proved Results \\
+\midrule
+\texttt{Basic.lean} & $243$ & Arbitrary-to-positive reduction, factorial bound $M \le k$, $g_+(1) \le 1$ \\
+\texttt{LowerBound.lean} & $271$ & Five-digit witness ($\neg g(7) \le 8$), $9$-cover, exact-equality refutation \\
+\texttt{Tools.lean} & $421$ & Cumulative-GCD steps, $M = 516$ example, $g_+(2) \le 2$, valuations \\
+\texttt{SixBound.lean} & $604$ & \texttt{SmallOrderInputs}, $M \ge 513$ analytic proof of $g(6) \le 8$ \\
+\texttt{LargeReduction.lean} & $1\,372$ & Greedy $3$-bin pack, two-prime factoring, kernel $792$-multiset check \\
+\texttt{FivePairing.lean} & $1\,916$ & Kernel partition bound ($\ge 5$), collision repairs, $5+4$ cover theorem \\
+\texttt{Main.lean} & $226$ & \texttt{FiniteCertificates} assembly and main theorem \texttt{erdos\_708\_g7\_eq\_9} \\
+\bottomrule
+\end{tabular}
+\caption{Modular structure of the Lean~4 formalization (\texttt{Erdos708.lean}, $7$ lines root import, $5\,060$ lines total).}
+\label{tab:lean}
+\end{table}
+
+Two small-scale exhaustive checks embedded within Sections~\ref{sec:large}--\ref{sec:multigraphs} are discharged directly inside Lean's kernel via \texttt{decide}: all $792$ cofactor multisets in \texttt{cofactor\_792\_kernel\_check} (verifying the $4$-slot tail capacity table) and all positive partitions of $7$ in \texttt{partition\_sum\_ge\_five} (verifying $\sum_j t(e_j) \ge 5$). The final exported theorem \texttt{Erdos708.erdos\_708\_g7\_eq\_9} depends exclusively on Lean's standard core axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}), with all remaining external dependencies passed explicitly as two \texttt{Prop}-valued hypotheses: \texttt{SmallOrderInputs} ($g_+(3) \le 4, g_+(4) \le 5, g_+(5) \le 6$) and \texttt{FiniteCertificates} (the six large-scale computational searches reproduced bit-for-bit by \texttt{replay.py}).
+
 \section*{Acknowledgments and AI Disclosure}
 
-This repository was initiated, curated, and released by Qingzhen Hu. The proof strategy, C++17 and Python verification software, certificate generation, and English exposition were developed with AI assistance. All mathematical reductions can be verified line by line from the text, and every finite search and explicit certificate is independently reproducible without floating-point arithmetic via \texttt{replay.py}. As noted above, this manuscript has not yet undergone independent third-party peer review.
+This repository was initiated, curated, and released by Qingzhen Hu. The proof strategy, C++17 and Python verification software, Lean~4 formalization, certificate generation, and English exposition were developed with AI assistance. All mathematical reductions can be verified line by line from the text and machine-checked in \texttt{formalization/}, and every finite search and explicit certificate is independently reproducible without floating-point arithmetic via \texttt{replay.py}. As noted above, this manuscript has not yet undergone independent third-party peer review.
 
 \begin{thebibliography}{9}
 \small\raggedright

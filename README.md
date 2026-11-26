@@ -1,6 +1,6 @@
 # Exact Determination of $g(7) = 9$ for Erdős Problem #708
 
-Complete computer-assisted proof and reproducible zero-floating-point certificates establishing **$g(7) = 9$** for [Erdős Problem #708](https://www.erdosproblems.com/708) (the Erdős–Surányi interval product problem).
+Complete computer-assisted proof, **Lean 4 formalization**, and reproducible zero-floating-point certificates establishing **$g(7) = 9$** for [Erdős Problem #708](https://www.erdosproblems.com/708) (the Erdős–Surányi interval product problem).
 
 ## Problem Statement
 
@@ -28,8 +28,9 @@ Every valid seven-element set $A \subset \mathbb{Z}_{\ge 2}$ and every interval 
 
 ## Repository Contents
 
-- [`paper/Erdos708_g7_Proof.pdf`](paper/Erdos708_g7_Proof.pdf) — Complete 7-page English manuscript with proofs, tables, and certificate summaries.
+- [`paper/Erdos708_g7_Proof.pdf`](paper/Erdos708_g7_Proof.pdf) — Complete 8-page English manuscript with proofs, tables, certificate summaries, and Lean 4 formalization overview.
 - [`paper/erdos708_g7_proof.tex`](paper/erdos708_g7_proof.tex) — Portable LaTeX source (`article` class; compiles cleanly with zero warnings under `tectonic` or `pdflatex`).
+- [`formalization/`](formalization/) — Lean 4 (`v4.36.0`) + Mathlib4 (`v4.36.0`) formalization (`8` files, `5,060` lines; zero `sorry`/`admit`/`native_decide`/custom axioms; see [`formalization/README.md`](formalization/README.md)).
 - [`replay.py`](replay.py) — End-to-end single-command driver rebuilding and verifying every component and bit-exact certificate archive.
 - [`finite/`](finite/) — High-prime group checker ($p > M/9$, $254$ cofactor sets, $42\,167$ phases, $2\,237\,536$ overlaps) and complete $M \le 512$ verification for $n=6$ and $n=7$ ([`finite/README.md`](finite/README.md)).
 - [`gap/`](gap/) — Intermediate clique enumerator ($513 \le M \le 12\,347$), per-$M$ statistics (`counts.csv`), explicit cumulative-GCD terminal certificates (`terminal_certificates.tsv.gz`), and independent arbitrary-precision verifier ([`gap/README.md`](gap/README.md)).
@@ -66,6 +67,23 @@ all checks passed
 
 `replay.py` also verifies that the regenerated [`finite/result512.txt`](finite/result512.txt), [`gap/counts.csv`](gap/counts.csv), and decompressed [`gap/terminal_certificates.tsv.gz`](gap/terminal_certificates.tsv.gz) match the archived artifacts bit-for-bit and exits non-zero on any discrepancy.
 
+## Lean 4 Formalization
+
+All analytic reductions, small-witness checks, and two finite combinatorial checks have been formalized in **Lean 4 (`v4.36.0`) + Mathlib4 (`v4.36.0`)** under [`formalization/`](formalization/) (`8` Lean files, `5,060` lines total, `0` `sorry`/`admit`/`native_decide`/custom `axiom` declarations):
+
+- **Core definitions & small cases ([`Basic.lean`](formalization/Erdos708/Basic.lean), [`Tools.lean`](formalization/Erdos708/Tools.lean)):** `PosInterval`/`IntInterval` reduction (`hasUpperBound_of_hasPosUpperBound`), factorial budget bound (`coverable_of_le_budget`), cumulative-GCD extension (`coverable_mul_of_gcd_le`, `coverable_mul_list`, `coverable_of_slot_seq`), the manuscript's `M = 516` example (`example_M516_coverable`), and internal proofs of $g_+(1) \le 1$ and $g_+(2) \le 2$.
+- **Lower bound ([`LowerBound.lean`](formalization/Erdos708/LowerBound.lean)):** Full machine check of the $5$-digit counterexample (`witness_not_coverable_8`, `witness_coverable_9`, `not_hasUpperBound_7_8`, `exact_equality_impossible`).
+- **Global $g(6) \le 8$ ([`SixBound.lean`](formalization/Erdos708/SixBound.lean)):** Analytic proof of `six_bound_large` for all $M \ge 513$ and global `hasUpperBound_six_eight`, parameterized only by `SmallOrderInputs` ($g_+(3) \le 4, g_+(4) \le 5, g_+(5) \le 6$).
+- **Large-$M$ reduction & kernel checks ([`LargeReduction.lean`](formalization/Erdos708/LargeReduction.lean), [`FivePairing.lean`](formalization/Erdos708/FivePairing.lean), [`Main.lean`](formalization/Erdos708/Main.lean)):** `greedy_three_bin_pack` ($24\,696\,ab \le M^3$), `two_large_primes_per_element`, Lean kernel `decide` verification of **all $792$ cofactor multisets** (`cofactor_792_kernel_check`, yielding `cofactor_four_slots_verified`) and **all integer partitions of $7$** (`partition_sum_ge_five`), `coverable_of_validPairingSteps`, `five_pairs_and_four_slots_cover`, and the main assembly theorem `Erdos708.erdos_708_g7_eq_9`.
+
+The exported theorem `Erdos708.erdos_708_g7_eq_9` passes `#print axioms` using strictly Lean's standard core axioms `[propext, Classical.choice, Quot.sound]` and explicitly takes `SmallOrderInputs` (the three literature bounds) and `FiniteCertificates` (the six large-scale finite C++/Python searches reproduced by `replay.py`) as hypotheses. To build locally on a fresh clone:
+
+```bash
+cd formalization
+lake exe cache get
+lake build
+```
+
 ## Building the Paper from Source
 
 ```bash
@@ -82,4 +100,4 @@ tectonic erdos708_g7_proof.tex
 
 ## Acknowledgments and AI Disclosure
 
-This repository was initiated, curated, and released by **Qingzhen Hu**. The proof architecture, C++17 and Python verification programs, certificate generation, and English exposition were developed with AI assistance. All mathematical reductions can be verified line by line from [`paper/Erdos708_g7_Proof.pdf`](paper/Erdos708_g7_Proof.pdf), and every finite search and explicit certificate is independently reproducible without floating-point arithmetic via `replay.py`. This preprint and verification bundle have not yet undergone independent third-party peer review.
+This repository was initiated, curated, and released by **Qingzhen Hu**. The proof architecture, C++17 and Python verification programs, Lean 4 formalization, certificate generation, and English exposition were developed with AI assistance. All mathematical reductions can be verified line by line from [`paper/Erdos708_g7_Proof.pdf`](paper/Erdos708_g7_Proof.pdf) and machine-checked in [`formalization/`](formalization/), and every finite search and explicit certificate is independently reproducible without floating-point arithmetic via `replay.py`. This preprint and verification bundle have not yet undergone independent third-party peer review.
