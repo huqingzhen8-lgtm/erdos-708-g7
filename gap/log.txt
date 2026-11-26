@@ -1,0 +1,24 @@
+1 edges: 1 connected multigraphs
+2 edges: 6 connected multigraphs
+3 edges: 10 connected multigraphs
+4 edges: 107 connected multigraphs
+5 edges: 1414 connected multigraphs
+6 edges: 4165 connected multigraphs
+7 edges: 85799 connected multigraphs
+513..2000 passed, 14811 explicit terminal certificates
+2001..4500 passed, 541 explicit terminal certificates
+4501..8000 passed, 6 explicit terminal certificates
+8001..12347 passed, 0 explicit terminal certificates
+maximum_values 11835
+eligible_M 4290
+candidates 251043
+branches 264383291
+leaves 183795332
+unique_targets 6957902
+one_modulus 11671
+separate_primes 312845
+two_moduli 3731280
+five_pairs 2886748
+terminal 15358
+counts_sha256 3a4d1d3595a0a2ec1d9ed476143a6e006679f706924896278a14332bf2b496a7
+terminal_text_sha256 6ba37827b31354e9709854a3729cc115369a21a928cc06efaddab45e31f51b59
