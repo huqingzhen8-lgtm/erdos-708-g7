@@ -1,6 +1,8 @@
 # Exact Determination of $g(7) = 9$ for Erdős Problem #708
 
-Complete computer-assisted proof, **Lean 4 formalization**, and reproducible zero-floating-point certificates establishing **$g(7) = 9$** for [Erdős Problem #708](https://www.erdosproblems.com/708) (the Erdős–Surányi interval product problem).
+Complete computer-assisted proof, partial **Lean 4 formalization**, and reproducible zero-floating-point certificates establishing **$g(7) = 9$** for [Erdős Problem #708](https://www.erdosproblems.com/708) (the Erdős–Surányi interval product problem).
+
+> **Verification Scope:** The top-level Lean theorem `Erdos708.erdos_708_g7_eq_9` verifies all analytic reductions, the $g(7) \ge 9$ five-digit witness, and two finite kernel checks (`792` cofactor multisets and partitions of `7`), **conditional on** two explicit hypotheses: `SmallOrderInputs` ($g(3)\le 4, g(4)\le 5, g(5)\le 6$) and `FiniteCertificates` (the six large-scale C++17/Python enumerations reproduced bit-for-bit by `replay.py`).
 
 ## Problem Statement
 
@@ -18,7 +20,7 @@ Every valid seven-element set $A \subset \mathbb{Z}_{\ge 2}$ and every interval 
    with $M = 437$ and target product $2 \cdot 13^2 \cdot 17^6 \cdot 19^2 \cdot 23^3$. Centered at $T = 96577 = 13 \cdot 17 \cdot 19 \cdot 23$, every other element of $I$ lies within distance $220 < 13 \cdot 17$, while $96526 = 334 \cdot 17^2$ is the unique multiple of $17^2$ in $I$ and no multiple of $23^2$ lies in $I$. Selecting $T$ still forces $1 + 4 + 1 + 2 = 8$ disjoint additional elements ($9$ total), omitting $T$ forces $10$, and $\{T + x : x \in \{0, 13, 19, -23, 23, -51, -17, 17, 34\}\}$ is an explicit $9$-element cover. (By comparison, [Bergström (2026), Proposition 4](https://doi.org/10.5281/zenodo.24366897) constructs a lower-bound witness at $M = 3233$ inside a $20$-digit interval.)
 
 2. **Upper bound ($g(7) \le 9$) across all $M \ge 8$:**
-   Using only the external small-order values $g(1), \dots, g(5) = 1, 2, 4, 5, 6$ ([Tripodo, Theorem 1.6](https://hexagonmath.org/2611.00694v1)), the manuscript first proves the global six-modulus bound **$g(6) \le 8$** internally (combining exhaustive verification for $M \le 512$ with a self-contained analytic argument for $M \ge 513$), and then closes all seven-modulus inputs across three regimes:
+   Using only the external small-order upper bounds $g(1) \le 1, \ldots, g(5) \le 6$ (exact values known in [J. Tripodo](https://hexagonmath.org/2611.00694v1)), the manuscript first proves the global six-modulus bound **$g(6) \le 8$** internally (combining exhaustive verification for $M \le 512$ with a self-contained analytic argument for $M \ge 513$), and then closes all seven-modulus inputs across three regimes:
 
 | Range of $M = \max A$ | Proof & Verification Method | Key Certified Counts | Module |
 |---|---|---|---|
@@ -28,7 +30,7 @@ Every valid seven-element set $A \subset \mathbb{Z}_{\ge 2}$ and every interval 
 
 ## Repository Contents
 
-- [`paper/Erdos708_g7_Proof.pdf`](paper/Erdos708_g7_Proof.pdf) — Complete 8-page English manuscript with proofs, tables, certificate summaries, and Lean 4 formalization overview.
+- [`paper/Erdos708_g7_Proof.pdf`](paper/Erdos708_g7_Proof.pdf) — Complete 16-page standalone English manuscript with full proofs, tables, certificate summaries, Lean 4 trust boundary, and SHA-256 verification digests.
 - [`paper/erdos708_g7_proof.tex`](paper/erdos708_g7_proof.tex) — Portable LaTeX source (`article` class; compiles cleanly with zero warnings under `tectonic` or `pdflatex`).
 - [`formalization/`](formalization/) — Lean 4 (`v4.36.0`) + Mathlib4 (`v4.36.0`) formalization (`8` files, `5,060` lines; zero `sorry`/`admit`/`native_decide`/custom axioms; see [`formalization/README.md`](formalization/README.md)).
 - [`replay.py`](replay.py) — End-to-end single-command driver rebuilding and verifying every component and bit-exact certificate archive.
@@ -95,7 +97,8 @@ tectonic erdos708_g7_proof.tex
 ## References
 
 - T. F. Bloom, *Erdős Problem #708*, https://www.erdosproblems.com/708 (originally posed in P. Erdős and J. Surányi, *Megjegyzések egy versenyfeladathoz*, Matematikai Lapok **10** (1959), 39–48)
-- Tripodo, *Theorem 1.6 and historical bounds on $g(1), \dots, g(5)$*, https://hexagonmath.org/2611.00694v1
+- J. Tripodo, *Sharp finite cases of the Erdős–Surányi interval-product problem: g(4) = 5 and g(5) = 6*, https://hexagonmath.org/2611.00694v1
+- H. Chen, *Explicit upper bounds for the Erdős–Surányi function g(n)*, https://doi.org/10.5281/zenodo.22267395
 - C. Bergström, *Exact Small-$n$ Values ($g(4) = 5, g(5) = 6, g(6) = 8$) and Constructive Lower Bounds ($g(7) \ge 9, g(8) \ge 11$) for Erdős Problem 708*, Zenodo Preprint (November 2026), https://doi.org/10.5281/zenodo.24366897
 
 ## Acknowledgments and AI Disclosure

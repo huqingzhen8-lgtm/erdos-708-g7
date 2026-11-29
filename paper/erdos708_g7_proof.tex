@@ -12,21 +12,21 @@
   urlcolor=linkblue,
   linkcolor=linkblue,
   citecolor=linkblue,
-  pdftitle={Exact Value g(7) = 9 for Erdos Problem 708},
+  pdftitle={Exact Determination of g(7) = 9 for Erdos Problem 708},
   pdfauthor={Qingzhen Hu}
 }
 
 \pagestyle{fancy}
 \fancyhf{}
 \fancyhead[L]{\small\sffamily\color{ink}Erd\H{o}s Problem \#708}
-\fancyhead[R]{\small\sffamily\color{ink}Seven-Modulus Case: $g(7) = 9$}
+\fancyhead[R]{\small\sffamily\color{ink}Exact Determination of $g(7) = 9$}
 \fancyfoot[C]{\small\sffamily\thepage}
 \renewcommand{\headrulewidth}{0.35pt}
 \renewcommand{\headrule}{\hbox to\headwidth{\color{rulegray}\leaders\hrule height \headrulewidth\hfill}}
 
 \makeatletter
 \renewcommand{\section}{\@startsection{section}{1}{\z@}%
-  {-2.2ex \@plus -0.5ex \@minus -0.2ex}%
+  {-2.3ex \@plus -0.5ex \@minus -0.2ex}%
   {0.9ex \@plus 0.3ex}%
   {\Large\bfseries\sffamily\color{ink}\raggedright}}
 \renewcommand{\subsection}{\@startsection{subsection}{2}{\z@}%
@@ -67,9 +67,22 @@
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}{Lemma}[section]
 \newtheorem{proposition}[lemma]{Proposition}
+\newtheorem{corollary}[lemma]{Corollary}
 
 \theoremstyle{enremark}
 \newtheorem*{remark}{Remark}
+
+\renewcommand{\qedsymbol}{$\square$}
+\makeatletter
+\renewenvironment{proof}[1][\proofname]{\par
+  \pushQED{\qed}%
+  \normalfont\topsep5\p@\@plus4\p@\relax
+  \trivlist
+  \item[\hskip\labelsep\bfseries\sffamily\color{ink}#1\@addpunct{.}]\ignorespaces
+}{%
+  \popQED\endtrivlist\@endpefalse
+}
+\makeatother
 
 \newsavebox{\accentstore}
 \newenvironment{accentbox}[1]{%
@@ -96,40 +109,127 @@
 }
 
 \newcommand{\Z}{\mathbb{Z}}
-\newcommand{\fl}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\fl}[1]{\lfloor #1\rfloor}
+\newcommand{\cl}[1]{\lceil #1\rceil}
 \newcommand{\stephead}[1]{\par\vspace{0.35em}\noindent{\bfseries\sffamily\color{ink}#1}\enspace}
 
 \begin{document}
 
-{\LARGE\bfseries\sffamily\color{ink}How Many Positions Suffice for a Seven-Integer Product?}\par
+{\LARGE\bfseries\sffamily\color{ink}Exact Determination of g(7) = 9 for Erd\H{o}s Problem~\#708}\par
 \vspace{0.35em}
-{\small\sffamily Qingzhen Hu \quad---\quad Erd\H{o}s--Sur\'anyi Interval Product Problem \quad---\quad November 2026}\par
+{\normalsize\sffamily Qingzhen Hu \quad---\quad November 2026}\par
+\vspace{0.15em}
+{\small\sffamily Tianjin University of Technology \quad\textbar\quad \href{mailto:hu160180707@163.com}{hu160180707@163.com}}\par
 \vspace{0.5em}
 
-Let $A \subset \Z_{\ge 2}$ be a set of seven distinct integers with maximum $M = \max A$. In any interval $I$ of $M$ consecutive integers, let $\tau(A, I)$ denote the minimum size of a subset $B \subseteq I$ such that $\prod_{a \in A} a \mid \prod_{b \in B} b$, and write $g(7)$ for the maximum of $\tau(A, I)$ over all such $A$ and $I$. Intervals containing $0$ require only $\{0\}$, and negative intervals reduce to positive intervals upon replacing every element by its opposite.
+\noindent{\small\textbf{\sffamily\color{ink}Abstract.}\enspace
+For integers $n \ge 1$, let $A \subset \Z_{\ge 2}$ be any set of $n$ distinct integers with maximum $M = \max A$. For any interval $I$ of $M$ consecutive integers, let $\tau(A, I)$ denote the minimum cardinality of a subset $B \subseteq I$ satisfying $\prod_{a \in A} a \mid \prod_{b \in B} b$, and write $g(n) := \sup_{A, I} \tau(A, I)$ under the standard ``at most'' cardinality convention of \href{https://www.erdosproblems.com/708}{Erd\H{o}s Problem~\#708}. Assuming only the small-order upper bounds $g(1) \le 1, \ldots, g(5) \le 6$, we establish internally the global six-modulus bound $g(6) \le 8$ and prove that $g(7) = 9$. The lower bound $g(7) \ge 9$ is certified by an explicit five-digit witness at $M = 437$, while the upper bound $g(7) \le 9$ combines structural analytic reductions, cumulative-GCD and per-prime valuation bounds, a five-pair multigraph lemma, and deterministic zero-floating-point finite certificates across three complementary regimes ($M \le 512$, $513 \le M \le 12\,347$, and $M \ge 12\,348$). Furthermore, the analytic reductions, the lower-bound witness, and two embedded finite combinatorial checks are formally verified in Lean~4 ($5\,060$ lines, zero \texttt{sorry}, zero custom axioms), establishing $g(7) = 9$ conditional on explicit hypotheses for $g(3..5)$ (\texttt{SmallOrderInputs}) and six deterministic C++17/Python search certificates (\texttt{FiniteCertificates}), all bit-for-bit reproducible from the public repository.}
 
-\begin{accentbox}{Main Theorem}
+\vspace{0.25em}
+\noindent{\small\textbf{\sffamily\color{ink}2020 Mathematics Subject Classification.}\enspace 11B83, 11A41, 11Y99, 68V20.\par
+\noindent\textbf{\sffamily\color{ink}Keywords.}\enspace Erd\H{o}s--Sur\'anyi interval product problem, Erd\H{o}s Problem~\#708, divisor covers, prime-power valuations, multigraph pairing, computer-assisted proof, Lean~4.}
+
+\section{Introduction, Notation, and Proof Architecture}\label{sec:intro}
+
+In 1959, Erd\H{o}s and Sur\'anyi~\cite{erdos708} asked for the smallest integer $g(n)$ such that for every set $A \subset \Z_{\ge 2}$ of $n$ distinct integers with maximum $M = \max A$ and every interval $I \subset \Z$ of $M$ consecutive integers, there exists a subset $B \subseteq I$ of cardinality $|B| \le g(n)$ for which $\prod_{a \in A} a$ divides $\prod_{b \in B} b$. They established the asymptotic lower bound $g(n) \ge (2 - o(1))n$ and conjectured that $(2 + o(1))n$ positions always suffice; linear upper bounds $g(n) \le cn$ (for instance $g(n) \le 12n$ in Chen~\cite{chen2026}) have also been established. For small $n$, the known exact values prior to this work (see Tripodo~\cite{tripodo2026}, Theorem~1.6, and references therein) are
+\[
+  g(1) = 1, \qquad g(2) = 2, \qquad g(3) = 4, \qquad g(4) = 5, \qquad g(5) = 6,
+\]
+and independently Bergstr\"om~\cite{bergstrom2026} also obtained $g(4)=5$, $g(5)=6$, $g(6)=8$ together with lower bounds $g(7) \ge 9$ (via a $20$-digit witness at $M = 3233$) and $g(8) \ge 11$. Here we give a computer-assisted and partially Lean-formalized determination of $g(7) = 9$, using only the upper bounds $g(1) \le 1, \ldots, g(5) \le 6$ as external small-order inputs and proving $g(6) \le 8$ globally inside this paper; our Lean~4 development proves all analytic reductions, the $g(7) \ge 9$ witness, and two kernel-decided checks while packaging the remaining six C++17/Python enumerations as explicit \texttt{FiniteCertificates} hypotheses.
+
+\stephead{Notation.}
+Throughout, $A \subset \Z_{\ge 2}$ denotes a finite set of distinct integers (called \emph{moduli}) with $|A| = n$, maximum $M = \max A$, and target product $P := \prod_{a \in A} a$. Given an interval $I \subset \Z$ of $M$ consecutive integers, we say $B \subseteq I$ is a \emph{cover} of $A$ (or of $P$) in $I$ if $P \mid \prod_{b \in B} b$, and write $\tau(A, I)$ for the minimum size $|B|$ of such a cover, with $g(n) := \sup_{A, I} \tau(A, I)$. For a prime $p \in \PP$ and $m \in \Z_{\ge 1}$, $v_p(m)$ denotes the $p$-adic valuation of $m$, while $M_d := \{b \in I : d \mid b\}$ counts multiples of $d$ inside $I$. Floors and ceilings are denoted $\fl{x}$ and $\cl{x}$. All computational scripts, certificates, and Lean~4 files are archived at \url{https://github.com/huqingzhen8-lgtm/erdos-708-g7}.
+
+In particular, $g(1) = 1$ and $g(2) = 2$ unconditionally (proved internally in Lean inside \texttt{Basic.lean} and \texttt{Tools.lean}).
+\begin{lemma}[Positive-Interval Reduction and Factorial Budget]\label{lem:basic}
+For every $n \ge 1$, every $n$-element set $A \subset \Z_{\ge 2}$ with $M = \max A$, and every interval $I$ of $M$ consecutive integers:
+\begin{enumerate}[label=(\roman*), leftmargin=2.2em, itemsep=2pt, topsep=2pt]
+  \item If $0 \in I$, then $\tau(A, I) = 1$; if $I \subset \Z_{<0}$, then replacing each $b \in I$ by $-b$ yields an interval $-I \subset \Z_{\ge 1}$ with $\tau(A, I) = \tau(A, -I)$. Thus it suffices to consider positive intervals $I \subset \Z_{\ge 1}$.
+  \item Whenever $M \le k$ (in particular for $B = I$), we have $\tau(A, I) \le M \le k$, because $P \mid M!$ and $M!$ divides $\prod_{b \in I} b$ for any $M$ consecutive positive integers $I$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+If $0 \in I$, taking $B = \{0\}$ satisfies $\prod_{b \in B} b = 0$, which is divisible by every integer $P$. Because $I$ is an interval of integers avoiding $0$, either $I \subset \Z_{\ge 1}$ or $I \subset \Z_{<0}$; in the latter case $-I \subset \Z_{\ge 1}$ is again an interval of $M$ consecutive integers and $\prod_{b \in -B} b = (-1)^{|B|} \prod_{b \in B} b$, preserving divisibility by $P$. For (ii), every $a \in A$ satisfies $2 \le a \le M$ and the elements of $A$ are pairwise distinct, so $P = \prod_{a \in A} a$ divides $M!$. For any interval $I = \{x + 1, \ldots, x + M\} \subset \Z_{\ge 1}$, the binomial coefficient $\binom{x + M}{M} = \bigl(\prod_{b \in I} b\bigr)/M!$ is an integer, so $M! \mid \prod_{b \in I} b$ and taking $B = I$ proves $\tau(A, I) \le M \le k$.
+\end{proof}
+
+\begin{accentbox}{Main Theorems}
 \begin{theorem}[Exact Seven-Modulus Bound]\label{thm:g7}
 For every seven-element set $A \subset \Z_{\ge 2}$ and every interval $I$ of $M = \max A$ consecutive integers, at most nine positions suffice, and this bound is sharp:
 \[
   g(7) = 9.
 \]
 \end{theorem}
+
+\begin{theorem}[Internal Six-Modulus Bound]\label{thm:g6}
+Assuming only $g(1) \le 1, \ldots, g(5) \le 6$, every six-element set $A \subset \Z_{\ge 2}$ and every interval $I$ of length $M = \max A$ satisfy $\tau(A, I) \le 8$; that is, $g(6) \le 8$.
+\end{theorem}
 \end{accentbox}
 
-For every valid target set and every starting point of the interval, nine positions are always sufficient; Section~\ref{sec:witness} rules out eight. The upper bound is a computer-assisted proof across three regimes: $M \le 512$ and $513 \le M \le 12\,347$ are discharged by exhaustive finite certificates, while $M \ge 12\,348$ is proved by structural reductions combined with finite checks independent of the interval location. The only external small-order values used are $g(1), \ldots, g(5) = 1, 2, 4, 5, 6$, due to Tripodo~\cite{tripodo2026} (Theorem~1.6 and the historical results cited therein); the global six-modulus bound $g(6) \le 8$ is proved internally here. Furthermore, all analytic reductions, the lower-bound witness, and two finite combinatorial checks (all $792$ cofactor multisets and all integer partitions of $7$) are machine-checked in Lean~4 (Section~\ref{sec:lean}). This note and the accompanying verification bundle have not yet undergone independent third-party peer review.
-
-\section{An Interval Requiring Nine Positions}\label{sec:witness}
-
-Take
-\[
-  A = \{34, 221, 289, 299, 323, 391, 437\}, \qquad I = [96361, 96797] \cap \Z.
-\]
-The target product is $2 \cdot 13^2 \cdot 17^6 \cdot 19^2 \cdot 23^3$. The interval $I$ has length $437$ and contains $T = 96577 = 13 \cdot 17 \cdot 19 \cdot 23$. Every other integer in $I$ lies within distance at most $220$ of $T$; since $220 < 13 \cdot 17 = 221$, no other element of $I$ can be divisible by more than one of the four odd primes $13, 17, 19, 23$. Moreover, the unique multiple of $17^2$ in $I$ is $96526 = 334 \cdot 17^2$, in which $17$ has exact exponent $2$, while the adjacent multiples of $23^2 = 529$ are $96278$ and $96807$, both outside $I$.
+\stephead{Proof architecture.}
+We first rule out $|B| \le 8$ for $n = 7$ by exhibiting an explicit five-digit witness in Section~\ref{sec:witness}. To prove Theorem~\ref{thm:g6} and $g(7) \le 9$, Section~\ref{sec:tools} develops cumulative-GCD extension, anchored per-prime valuation bounds, and the analytic $M \ge 513$ half of Theorem~\ref{thm:g6}. Section~\ref{sec:small} verifies $g(6) \le 8$ and $g(7) \le 9$ exhaustively for $M \le 512$ and eliminates all prime divisors $p > M/9$ for $M \ge 513$. Sections~\ref{sec:large}--\ref{sec:multigraphs} handle $M \ge 12\,348$ purely structurally via a $3$-bin greedy packing inequality, an order-statistic domination bound over $792$ cofactor multisets, and a $5$-pair multigraph certificate, leaving the intermediate window $513 \le M \le 12\,347$, which Section~\ref{sec:gap} closes by incompatibility-clique enumeration. Table~\ref{tab:arch} summarizes all components. Note that this manuscript and verification bundle have not yet undergone independent third-party peer review.
 
 \begin{table}[htbp]
 \centering
 \small
+\setlength{\tabcolsep}{4pt}
+\caption{Overview of the proof of $g(7) = 9$ and its reproducible verification modules}
+\label{tab:arch}
+\vspace{4pt}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Regime & Proof Method & Certified Counts / Scope & Module \\
+\midrule
+$M = 437$ ($g \ge 9$) & Prime pigeonhole witness & $5$-digit interval, $|B|=9$ & Sec.~\ref{sec:witness} \\
+$M \le 512$ ($g(6)$) & Upward closure + 4 filters & $5\,965$ sets, $1$ CRT ($514\,800$) & Sec.~\ref{sec:small} \\
+$M \ge 513$ ($g(6)$) & Factoring $\le \fl{M/8}$ + $p$-groups & Conditional only on $g(1..5)$ & Sec.~\ref{sec:tools} \\
+$M \le 512$ ($g(7)$) & Upward closure + 4 filters & $7\,886\,270$ sets, $22$ CRT & Sec.~\ref{sec:small} \\
+$p > M/9$ ($M \ge 513$) & Overlap-mask cofactor search & $254$ sets, $2\,237\,536$ masks & Sec.~\ref{sec:small} \\
+$513 \le M \le 12\,347$ & $7$-clique $3$-bin + 5 methods & $6\,957\,902$ targets ($15\,358$ term.) & Sec.~\ref{sec:gap} \\
+$M \ge 12\,348$ & $24\,696\,ab \le M^3$, $5+4$ graphs & 50.66M pairs, $91\,502$ graphs & Sec.~\ref{sec:large}--\ref{sec:multigraphs} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Sharp Lower Bound: A Five-Digit Witness for \texorpdfstring{$g(7) \ge 9$}{g(7) >= 9}}\label{sec:witness}
+
+\begin{proposition}[Explicit Witness for $\tau(A, I) = 9$]\label{prop:witness}
+Let
+\[
+  A = \{34,\, 221,\, 289,\, 299,\, 323,\, 391,\, 437\}, \qquad I = [96361,\, 96797] \cap \Z.
+\]
+Then $|A| = 7$, $M = \max A = 437 = |I|$, and $\tau(A, I) = 9$. Consequently, $g(7) \ge 9$.
+\end{proposition}
+
+\begin{proof}
+Factoring each element of $A$ gives
+\[
+  34 = 2\cdot 17,\quad 221 = 13\cdot 17,\quad 289 = 17^2,\quad 299 = 13\cdot 23,\quad 323 = 17\cdot 19,\quad 391 = 17\cdot 23,\quad 437 = 19\cdot 23,
+\]
+so the target product is $P = 2 \cdot 13^2 \cdot 17^6 \cdot 19^2 \cdot 23^3$. The interval $I$ has $|I| = 96797 - 96361 + 1 = 437 = M$ elements and contains the distinguished integer
+\[
+  T := 96577 = 13 \cdot 17 \cdot 19 \cdot 23.
+\]
+Every element $x \in I \setminus \{T\}$ satisfies
+\[
+  1 \le |x - T| \le \max(96577 - 96361,\; 96797 - 96577) = \max(216,\, 220) = 220 < 13 \cdot 17 = 221.
+\]
+If $x \in I \setminus \{T\}$ were divisible by two distinct primes $q_1 < q_2$ from $\{13, 17, 19, 23\}$, then $q_1 q_2 \ge 13 \cdot 17 = 221$ would divide $|x - T| \in [1, 220]$, which is impossible. Thus the four prime-multiple sets $M_q \setminus \{T\}$ ($q \in \{13, 17, 19, 23\}$) are pairwise disjoint.
+
+Next, check the higher prime powers in $I$:
+\begin{itemize}[leftmargin=1.8em, itemsep=2pt, topsep=2pt]
+  \item $17^2 = 289$: since $96526 = 334 \cdot 289$ while $96526 - 289 = 96237 < 96361$ and $96526 + 289 = 96815 > 96797$, the unique multiple of $17^2$ in $I$ is $96526$, and $17 \nmid 334$ gives $v_{17}(96526) = 2$. Every other element of $I$ is divisible by $17$ at most once.
+  \item $23^2 = 529$: since $182 \cdot 529 = 96278 < 96361$ and $183 \cdot 529 = 96807 > 96797$, no multiple of $23^2$ lies in $I$, so every $x \in I$ has $v_{23}(x) \le 1$.
+\end{itemize}
+Comparing the two cases $T \in B$ and $T \notin B$ in Table~\ref{tab:witness}, disjointness on $I \setminus \{T\}$ yields $|B| \ge 9$ unconditionally. Indeed, if $T \in B$, then $T$ contributes $13^1 \cdot 17^1 \cdot 19^1 \cdot 23^1$, leaving odd-prime deficits $13^1, 17^5, 19^1, 23^2$ (plus the factor $2$): since $96526 \in I \setminus \{T\}$ is the unique multiple of $17^2$ in $I$ and satisfies $v_{17}(96526) = 2$ (all other $x \in I$ have $v_{17}(x) \le 1$), covering $17^5$ requires at least $1 + 3 = 4$ elements of $M_{17} \setminus \{T\}$, and since $23^2 \nmid b$ on $I$, covering $23^2$ requires at least $2$ elements of $M_{23} \setminus \{T\}$, so $|B| \ge 1 + (1 + 4 + 1 + 2) = 9$. Conversely, if $T \notin B$, then $B \subseteq I \setminus \{T\}$ requires at least $1$ element divisible by $13$ (even if $13^2 \mid 96499$ is used), at least $5$ elements divisible by $17$ (covering $17^6$ needs at least $1 + 4 = 5$ elements even using $v_{17}(96526) = 2$), at least $1$ element divisible by $19$ (even if $19^2 \mid 96387$ is used), and at least $3$ elements divisible by $23$ (since $v_{23}(b) \le 1$ on $I$); disjointness on $I \setminus \{T\}$ gives $|B| \ge 1 + 5 + 1 + 3 = 10$.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Lower-bound accounting on $I = [96361, 96797]$ around $T = 96577$}
+\label{tab:witness}
+\vspace{4pt}
 \begin{tabular}{@{}lrrrrr@{}}
 \toprule
 Strategy for $T$ & Extra $13$ & Extra $17$ & Extra $19$ & Extra $23$ & Lower bound on $|B|$ \\
@@ -140,162 +240,378 @@ Omit $T$    & $1$ & $5$ & $1$ & $3$ & $10$ \\
 \end{tabular}
 \end{table}
 
-The four classes of additional elements in $I \setminus \{T\}$ are pairwise disjoint, so any valid subset $B \subseteq I$ has size at least $9$. Conversely, adding the nine offsets
+Conversely, taking the nine distinct integers $\{T + \delta\}$ with offsets
 \[
-  0,\quad 13,\quad 19,\quad -23,\quad 23,\quad -51,\quad -17,\quad 17,\quad 34
+  \delta \in \{0,\, 13,\, 19,\, -23,\, 23,\, -51,\, -17,\, 17,\, 34\} \subset [-216, 220]
 \]
-to $T$ yields a valid $9$-element cover inside $I$ (since $T - 51 = 96526$ supplies $17^2$ and $T + 34$ supplies the factor $2 \cdot 17$). Other explicit constructions achieving this lower bound also appear in Bergstr\"om~\cite{bergstrom2026} (Proposition~4).
+produces $B \subseteq I$ of size $9$: here $T$ supplies $13 \cdot 17 \cdot 19 \cdot 23$; $T + 13$ supplies $13$; $T + 19$ supplies $19$; $T \pm 23$ supply $23^2$; $T - 51 = 96526$ supplies $2 \cdot 17^2$ (note $334$ is even, and $T + 34$ is odd since $T$ is odd); and $T - 17, T + 17, T + 34$ supply three additional factors of $17$, totaling $2 \cdot 13^2 \cdot 17^6 \cdot 19^2 \cdot 23^3 = P$. Hence $\tau(A, I) = 9$. (Alternative constructions achieving $g(7) \ge 9$ also appear in Bergstr\"om~\cite{bergstrom2026}, Proposition~4.)
+\end{proof}
 
 \begin{remark}
-If one interprets the problem literally as requiring \emph{exact} equality $|B| = g(7)$ for every input, taking $A = \{2, \ldots, 8\}$ on an interval of length $8$ forces $|B| \le 8$, contradicting any fixed count $\ge 9$. Throughout this paper we follow the standard ``at most'' convention $|B| \le g(n)$~\cite{erdos708}.
+If one interpreted the Erd\H{o}s--Sur\'anyi problem literally as demanding \emph{exact} equality $|B| = g(7)$ for every $7$-element input, taking $A = \{2, \ldots, 8\}$ ($M = 8$) forces $|B| \le |I| = 8$, contradicting any value $g(7) \ge 9$ (formalized as \texttt{exact\_equality\_impossible} in \texttt{LowerBound.lean}). Throughout this paper, as in the literature~\cite{erdos708, tripodo2026, bergstrom2026}, $|B| \le g(n)$ always denotes the standard ``at most'' convention.
 \end{remark}
 
-\section{Three Fundamental Covering Tools}\label{sec:tools}
+\section{Fundamental Covering Tools and Global Proof of \texorpdfstring{$g(6) \le 8$}{g(6) <= 8}}\label{sec:tools}
 
-Write $P = \prod_{a \in A} a$. Whenever a subset of $A$ has maximum element $M' < M$, we may restrict to an arbitrary sub-interval of $I$ of length $M'$ and apply the corresponding smaller-order upper bound. Furthermore, prime-power demands supported on disjoint sets of primes can be satisfied independently and combined by taking unions; overlaps between chosen sets can only preserve or increase $p$-adic valuations.
+Let $I \subset \Z_{\ge 1}$ be an interval of length $M$. Before analyzing $n = 6$ and $n = 7$, we assemble four reusable lemmas.
 
-\stephead{Appending one position factor-by-factor.}
-Suppose we have already used at most $j - 1$ positions in $I$ to cover a product $H$, and wish to incorporate an additional divisor $d \le M$. If an unselected multiple of $d$ exists in $I$, pick it; otherwise every multiple of $d$ in $I$ already belongs to our chosen set, so the current covered product is already divisible by $\operatorname{lcm}(H, d)$ and only $\gcd(H, d)$ remains missing. Therefore, as long as
+\begin{lemma}[Multiple Counting, Restriction, and Disjoint-Prime Union]\label{lem:basic-tools}
+Let $A \subset \Z_{\ge 2}$ have maximum $M = \max A$ and $I \subset \Z_{\ge 1}$ have length $M$.
+\begin{enumerate}[label=(\roman*), leftmargin=2.2em, itemsep=2pt, topsep=2pt]
+  \item Every integer $d \ge 1$ satisfies $|M_d| = \#\{b \in I : d \mid b\} \ge \fl{M/d}$.
+  \item For any nonempty subset $A' \subseteq A$ with $M' := \max A' \le M$, $\tau(A', I) \le g(k')$ where $k' := |A'|$.
+  \item If $P = P_1 P_2$ with $\gcd(P_1, P_2) = 1$, and $B_1, B_2 \subseteq I$ cover $P_1, P_2$ respectively, then $B_1 \cup B_2$ covers $P$ using at most $|B_1| + |B_2|$ positions.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For (i), partitioning $I$ from its left endpoint into $\fl{M/d}$ consecutive blocks of length $d$ (plus a remainder) yields at least one multiple of $d$ per block. For (ii), choosing any sub-interval $I' \subseteq I$ of length $M'$ gives $\tau(A', I) \le \tau(A', I') \le g(k')$. For (iii), enlarging $B_i$ to $B_1 \cup B_2 \subseteq I$ can only increase $p$-adic valuations for primes dividing $P_i$, and $\gcd(P_1, P_2) = 1$ implies $P_1 P_2 \mid \prod_{b \in B_1 \cup B_2} b$.
+\end{proof}
+
+\begin{lemma}[Cumulative-GCD Slot Extension]\label{lem:cum-gcd}
+Suppose $B_0 \subseteq I$ satisfies $|B_0| \le j - 1$ and $H \mid \prod_{b \in B_0} b$, and let $d \in \{1, \ldots, M\}$.
+\begin{enumerate}[label=(\roman*), leftmargin=2.2em, itemsep=2pt, topsep=2pt]
+  \item If $\gcd(H, d) \le \fl{M/j}$, then there exists $B_1 \subseteq I$ with $B_0 \subseteq B_1$, $|B_1| \le |B_0| + 1 \le j$, and $Hd \mid \prod_{b \in B_1} b$.
+  \item More generally, if $B_0$ omits no multiple of $d$ in $I$ and $\gcd(H, d)$ factors into $t$ integers $f_1, \ldots, f_t \ge 1$ satisfying $f_r \le \fl{M/(j - 1 + r)}$ for $1 \le r \le t$, then $Hd$ is covered in at most $|B_0| + t$ positions.
+  \item Universally across every interval $I$ of length $M$, any sequence $d_1, \ldots, d_k$ with $1 \le d_j \le M$, $\prod_{j=1}^k d_j = P$, and $\gcd\bigl(\prod_{i < j} d_i, d_j\bigr) \le \fl{M/j}$ for all $1 \le j \le k$ certifies $\tau(A, I) \le k$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For (i), if there exists a multiple $y \in M_d \setminus B_0$, set $B_1 := B_0 \cup \{y\}$, which satisfies $|B_1| = |B_0| + 1 \le j$ and $Hd \mid d \prod_{b \in B_0} b \mid \prod_{b \in B_1} b$. Otherwise $M_d \subseteq B_0$. Because $1 \le d \le M$, $M_d$ is nonempty, so $d \mid \prod_{b \in B_0} b$; combined with $H \mid \prod_{b \in B_0} b$, we get $\operatorname{lcm}(H, d) \mid \prod_{b \in B_0} b$. Writing $g := \gcd(H, d) = H d / \operatorname{lcm}(H, d)$, we have $g \le \fl{M/j}$, so Lemma~\ref{lem:basic-tools}(i) gives $|M_g| \ge \fl{M/g} \ge j > |B_0|$. Choosing any fresh $y \in M_g \setminus B_0$ and setting $B_1 := B_0 \cup \{y\}$ yields $\operatorname{lcm}(H, d) \cdot g = H d \mid \prod_{b \in B_1} b$ with $|B_1| \le j$. Part~(ii) iterates this argument on the fresh multiples of $f_1, \ldots, f_t$ whenever $M_d \subseteq B_0$, since at step $r$ at most $j - 1 + (r - 1)$ elements are already occupied while $|M_{f_r}| \ge j - 1 + r$. Part~(iii) follows immediately by induction on $j = 1, \ldots, k$ starting from $B_0 = \emptyset$ ($H = 1$). (See also Bergstr\"om~\cite{bergstrom2026}, Theorem~6.)
+\end{proof}
+
+\begin{lemma}[Per-Prime Valuation Bound with Anchors]\label{lem:val-anchors}
+Fix a budget $t \ge 0$ and suppose $B_0 \subseteq I$ is a set of pre-selected anchor positions in which, for a prime $p$ and each $j \ge 1$, at least $c_j \in \Z_{\ge 0}$ elements of $B_0$ are divisible by $p^j$. Adjoining the $t$ elements of $I \setminus B_0$ having the largest $p$-adic valuations (or all elements of $I \setminus B_0$ if $|I \setminus B_0| \le t$) produces a set $B_p \subseteq I$ satisfying
 \[
-  \gcd(H, d) \le \fl{M/j},
+  v_p\Bigl(\prod_{b \in B_p} b\Bigr) \ge \sum_{\substack{j \ge 1 \\ p^j \le M}} \max\!\left(c_j,\; \min\!\left(c_j + t,\; \fl{M/p^j}\right)\right).
 \]
-the interval $I$ contains at least $j$ multiples of $\gcd(H, d)$, guaranteeing at least one fresh multiple to append. In particular, any sequence $d_1, \ldots, d_k$ with $1 \le d_j \le M$, $\prod_{j=1}^k d_j = P$, and $\gcd\bigl(\prod_{i < j} d_i, d_j\bigr) \le \fl{M/j}$ for all $1 \le j \le k$ certifies $\tau(A, I) \le k$ universally across all intervals $I$ of length $M$. This cumulative-GCD slot criterion also appears in Bergstr\"om~\cite{bergstrom2026} (Theorem~6). More generally, if $\gcd(H, d)$ factors into several smaller divisors each having enough interval multiples, those missing factors can be paid off sequentially using fresh positions.
+Consequently, if $B_0$ is fixed simultaneously for all primes $p \mid P$ and $\sum_{p \mid P} t_p \le k - |B_0|$ for choices $(t_p)_{p \mid P}$ satisfying the bound above against $v_p(P)$, then $\tau(A, I) \le k$.
+\end{lemma}
 
-\stephead{Per-prime valuation estimate with anchors.}
-Suppose distinct anchor positions have been pre-selected for specified divisors $h_i \le \fl{M/i}$. For a prime $p$, let $c_j$ denote the number of pre-selected positions guaranteed divisible by $p^j$. Adding the $t$ remaining positions in $I$ of highest $p$-adic valuation (or all remaining positions if fewer than $t$ exist) yields a combined $p$-adic exponent at least
+\begin{proof}
+The proof rests on the exact $p$-adic identity: for any $S \subseteq \Z_{\ge 1}$, $v_p(\prod_{b \in S} b) = \sum_{j \ge 1} \#\{b \in S : p^j \mid b\}$. For each $j \ge 1$ with $p^j \le M$, $B_0$ already contains $c'_j \ge c_j$ elements of $M_{p^j}$, leaving at least $\max(0, \fl{M/p^j} - c'_j)$ elements of $M_{p^j}$ in $I \setminus B_0$. Let $r$ be the number of elements chosen from $I \setminus B_0$ (either $t$, or all of $I \setminus B_0$). If all remaining elements of $M_{p^j} \setminus B_0$ are chosen (for instance if $|I \setminus B_0| \le t$ or $|M_{p^j} \setminus B_0| \le t$), then $B_p$ captures all of $M_{p^j}$, contributing at least $\max(c'_j, \fl{M/p^j}) \ge \fl{M/p^j}$ multiples of $p^j$; otherwise $r = t$ and $B_p$ cannot pick fewer than $t$ multiples of $p^j$ among the $t$ highest-valuation elements of $I \setminus B_0$ (since every multiple of $p^j$ has valuation $\ge j$, whereas any non-multiple has valuation $< j$), contributing at least $c'_j + t \ge c_j + t$. Either way the $j$-th layer contributes at least $\max\bigl(c_j, \min(c_j + t, \fl{M/p^j})\bigr)$. Taking $\bigcup_{p \mid P} B_p$ has size at most $|B_0| + \sum_{p \mid P} t_p \le k$ and preserves every $v_p$.
+\end{proof}
+
+\begin{lemma}[Small-Prime Two-Factor Decomposition for $M \ge 513$]\label{lem:factor-eighth}
+Let $M \ge 513$ and put $C := \fl{M/8} \ge 64$. Suppose $a \in \{2, \ldots, M\}$ has every prime factor $p \mid a$ satisfying $p \le C$. Then $a = uv$ for two positive integers $u, v$ with $1 \le u, v \le C$.
+\end{lemma}
+
+\begin{proof}
+If $a \le C$, take $(u, v) = (a, 1)$. Assume $a > C$. If $a$ has a prime factor $p \ge 8$, then $p \le C$ by hypothesis and $v := a/p \le M/8$, so $v \le \fl{M/8} = C$ and $(u, v) = (p, a/p)$ works. Otherwise every prime factor of $a$ is at most $7$. Starting from $u_0 = 1$ and multiplying sequentially by prime factors of $a$ (with multiplicity) stops at the first divisor $u \mid a$ satisfying $u \ge 8$ (possible since $a > C \ge 64 \ge 8$); since the last multiplied prime was $\le 7$, we have $u \le 7 \cdot 7 = 49 < 64 \le C$, and the complementary divisor satisfies $v = a/u \le M/8 \implies v \le C$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:g6} ($g(6) \le 8$)]
+Assume only $g(1) \le 1, \ldots, g(5) \le 6$. By Lemma~\ref{lem:basic}, we restrict to positive intervals $I \subset \Z_{\ge 1}$ and assume $M \ge 9$. For $9 \le M \le 512$, the exhaustive verification of Section~\ref{sec:small} settles all six-element sets $A$ in at most $8$ positions. Assume now that $M \ge 513$, so $C := \fl{M/8} \ge 64$.
+
+\stephead{Case 1: Every prime $p \mid P$ satisfies $p \le C$.}
+Pick $a \in A$, apply $g(5) \le 6$ to cover $A \setminus \{a\}$ via Lemma~\ref{lem:basic-tools}(ii) using a set $B_0 \subseteq I$ of size $|B_0| \le 6$, and factor $a = uv$ with $1 \le u, v \le \fl{M/8}$ via Lemma~\ref{lem:factor-eighth}. Since $|M_u| \ge \fl{M/u} \ge 8$ and $|M_v| \ge \fl{M/v} \ge 8$, we may pick a fresh multiple of $u$ in $I \setminus B_0$ and then a fresh multiple of $v$ in the remaining $\ge 8 - 7 = 1$ multiples, covering $A$ in at most $8$ positions.
+
+\stephead{Case 2: Some prime $p > M/8$ divides $P$.}
+Note $p \ge \fl{M/8} + 1 > M/8 \ge 64.125$, so $p \ge 67$ and $p^2 > M^2/64 > M$ (for $M \ge 513 > 64$), forcing $v_p(a) = 1$ for every $a \in A$ divisible by $p$. Let $G := \{a \in A : p \mid a\}$ have size $d \in \{1, \ldots, 6\}$, and write $G = \{p c_1, \ldots, p c_d\}$ with distinct cofactors $1 \le c_i \le 7$ (since $p c_i \le M < 8p$). Let $h := \max_{1 \le i \le d} c_i \le 7$, so $p h \in A$ implies $ph \le M$, while $d \le h$ since the $c_i$ are distinct in $\{1, \ldots, h\}$.
+
+Cover $A \setminus G$ using at most $g(6 - d)$ positions ($g(0) = 0$) in a subset $B_0 \subseteq I$; note $p \nmid \prod_{b \in A \setminus G} b$. Next construct $B_1 \supseteq B_0$ of size $|B_1| \le |B_0| + d$ paying $p^d \cdot h$ as follows. Choose any multiple $y \in M_{ph} \subseteq I$ (which exists since $ph \le M$), and note $|M_p| \ge h \ge d$ because the $h$ distinct integers $p, 2p, \ldots, hp$ have span $\le M$ so at least $h$ multiples of $p$ lie in $I$ (by Lemma~\ref{lem:basic-tools}(i), $\fl{M/p} \ge \fl{ph/p} = h \ge d$).
+\begin{itemize}[leftmargin=1.8em, itemsep=2pt, topsep=2pt]
+  \item \emph{Subcase $y \notin B_0$:} Let $U \subseteq M_p \setminus (B_0 \cup \{y\})$ be any $\max(0, d - 1 - |M_p \cap B_0|)$ additional fresh multiples of $p$, and set $B_1 := B_0 \cup \{y\} \cup U$. Since $|M_p| \ge d$, such fresh multiples exist; $|B_1| \le |B_0| + d$; $y \in B_1 \setminus B_0$ pays $h$ and one factor of $p$; and $|M_p \cap B_1| \ge d$ pays $p^d$. (If $B_0 \cap M_p$ already had $\ge d - 1$ elements, $y$ alone brings $M_p$-occupancy to $\ge d$, and any pre-existing overlap in $B_0 \cap M_p$ contributed factors of $p$ unneeded by $A \setminus G$.)
+  \item \emph{Subcase $y \in B_0$:} Since $y \in B_0$ already contributes one factor of $p$ that was unneeded by $A \setminus G$, let $U \subseteq M_p \setminus B_0$ consist of $\max(0, d - |M_p \cap B_0|)$ fresh multiples of $p$ (so $|B_0 \cup U| \le |B_0| + d - 1$ and $v_p(\prod_{b \in B_0 \cup U} b) \ge d$). Because $y \in B_0$ may already be supplying factors of $h$ required by $A \setminus G$, we do not reuse $y$ toward $h$: instead, using $|M_h| \ge \fl{M/h} \ge 64 > 8$, we spend the saved slot to append one fresh multiple $y_h \in M_h \setminus (B_0 \cup U)$ and set $B_1 := B_0 \cup U \cup \{y_h\}$. Then $|B_1| \le |B_0| + d$ and $B_1$ covers $(A \setminus G)$ together with $p^d h$.
+\end{itemize}
+In both subcases, we now cover the remaining $d - 1$ cofactors $S := \{c_1, \ldots, c_d\} \setminus \{h\} \subseteq \{1, \ldots, 6\}$ using fresh positions in $I \setminus B_1$, noting each fresh slot $j \le 8$ requires divisor $\le C = \fl{M/8} \ge 64$:
+\begin{itemize}[leftmargin=1.8em, itemsep=2pt, topsep=2pt]
+  \item $d = 1$: $S = \emptyset$, total size $\le g(5) + 1 = 6 + 1 = 7 \le 8$;
+  \item $d = 2$: $|S| = 1$ with product $\le 6 \le C$, requiring $1$ fresh slot, total $\le g(4) + 2 + 1 = 5 + 3 = 8$;
+  \item $d = 3$: $|S| = 2$ with product $\le 5 \cdot 6 = 30 \le C$, requiring $1$ fresh slot, total $\le g(3) + 3 + 1 = 4 + 4 = 8$;
+  \item $d \in \{4, 5, 6\}$: partition $S = (S \cap \{1, 2, 3, 4\}) \sqcup (S \cap \{5, 6\})$; the first part has product dividing $1 \cdot 2 \cdot 3 \cdot 4 = 24 \le C$, and the second part has product dividing $5 \cdot 6 = 30 \le C$, so at most $2$ fresh slots suffice, giving total sizes at most $g(2) + 4 + 2 = 8$ ($d=4$), $g(1) + 5 + 2 = 8$ ($d=5$), and $0 + 6 + 2 = 8$ ($d=6$).
+\end{itemize}
+Thus $\tau(A, I) \le 8$ for all $M \ge 513$, completing the proof of Theorem~\ref{thm:g6}.
+\end{proof}
+
+\section{Exhaustive Verification for \texorpdfstring{$M \le 512$}{M <= 512} and High-Prime Elimination}\label{sec:small}
+
+We use a single deterministic C++17 and Python suite (\texttt{finite/run.py}) to certify both $g(6) \le 8$ for $9 \le M \le 512$ and $g(7) \le 9$ for $10 \le M \le 512$, and to eliminate primes $p > M/9$ for all $M \ge 513$ when $n = 7$.
+
+\begin{lemma}[Counterexample Pruning for $(n, k) \in \{(6, 8), (7, 9)\}$]\label{lem:pruning}
+Fix $(n, k) \in \{(6, 8), (7, 9)\}$ and $M \ge k + 1$. Assume the smaller-order upper bounds $g(m) \le b_m$ for $1 \le m \le n - 1$, where $(b_1, \ldots, b_6) = (1, 2, 4, 5, 6, 8)$ (note $n = 6$ uses only $m \le 5$). If there exists an $n$-element set $A \subset \{2, \ldots, M\}$ with $\max A = M$ and an interval $I$ of length $M$ such that $\tau(A, I) > k$, then choosing such a counterexample $A$ maximizing $\sum_{a \in A} a$ ensures all three of the following properties:
+\begin{enumerate}[label=(\arabic*), leftmargin=2.2em, itemsep=2pt, topsep=2pt]
+  \item \emph{Upward closure under multiples $\le M$:} for every $a \in A$ and every integer $m \ge 2$ with $m a \le M$, we have $m a \in A$.
+  \item \emph{Lower cutoff:} every $a \in A$ satisfies $a > \fl{M/k}$.
+  \item \emph{Prime-incidence bound:} every prime $p \ge 11$ dividing at least one element of $A$ divides at least three distinct elements of $A$. In particular, no prime $p \ge 11$ with $p > M/3$ divides any element of $A$ (hence no prime $p > M/3$ divides any element of $A$ when $M \ge 33$).
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For (1), if $a \in A$ had a proper multiple $a' = ma \le M$ outside $A$, replacing $a$ by $a'$ gives $A_1 := (A \setminus \{a\}) \cup \{a'\}$ with $|A_1| = n$, $\max A_1 = M$, target product $\prod_{x \in A_1} x = m \prod_{x \in A} x$ (a multiple of $P$, so $\tau(A_1, I) \ge \tau(A, I) > k$), and $\sum_{x \in A_1} x > \sum_{x \in A} x$, contradicting maximality.
+
+For (2), if $a \in A$ satisfied $a \le \fl{M/k}$, cover $A \setminus \{a\}$ in $I$ via Lemma~\ref{lem:basic-tools}(ii) using at most $g(n - 1) \le k - 1$ positions ($g(5) \le 6 \le 7$, $g(6) \le 8$). Because $|M_a| \ge \fl{M/a} \ge k$, at least one fresh multiple of $a$ remains in $I$, covering $A$ in at most $k$ positions.
+
+For (3), suppose a prime $p \ge 11$ divides exactly $t \in \{1, 2\}$ elements of $A$, say $p^{e_1} c_1, \ldots, p^{e_t} c_t$ with $e_1 \ge \cdots \ge e_t \ge 1$ and $p \nmid c_i$. First cover the $n - t$ elements outside this group using at most $u := g(n - t)$ positions ($u \le 6$ for $n=6, t=1$; $u \le 5$ for $n=6, t=2$; $u \le 8$ for $n=7, t=1$; $u \le 6$ for $n=7, t=2$). Since $p \ge 11$ and $p^{e_i} c_i \le M$, each cofactor satisfies $c_i \le M/p \le M/11 < M/9 \le M/k$, so $c_i \le \fl{M/k}$. Moreover, at each power layer $j \ge 1$, the elements $p^{e_i} c_i$ require at most $t$ multiples of $p^j$ (in fact $1$ for $e_2 < j \le e_1$ and $2$ for $1 \le j \le e_2$ when $t=2$), while $\fl{M/p^{e_1}} \ge c_1 \ge 1$ and $\fl{M/p^{e_2}} \ge 2$ when $t=2$ (because two distinct multiples $p^{e_1} c_1$ and $p^{e_2} c_2$ satisfy $2p^{e_2} \le M$, as either $c_1 \ge 2$ or $p^{e_1} \ge p^{e_2+1}$ or $c_2 \ge 2$!). Let $y \in I$ be a multiple of $p^{e_1} c_1$:
+\begin{itemize}[leftmargin=1.8em, itemsep=2pt, topsep=2pt]
+  \item If $t = 1$: if $y$ is outside the $u$-element cover, adding $y$ covers $p^{e_1} c_1$ in $u + 1 \le k$ slots; if $y$ is already in the $u$-element cover, $p^{e_1}$ is already paid (note $p \nmid \prod (A \setminus \{p^{e_1} c_1\})$) and adding one fresh multiple of $c_1 \le \fl{M/k}$ covers $A$ in $u + 1 \le k$ slots.
+  \item If $t = 2$: if $y$ is fresh, choose a distinct multiple $y' \neq y$ of $p^{e_2}$ (possible since $|M_{p^{e_2}}| \ge 2$). Note $y'$ adds at most $1$ slot; if $y'$ collides with the $u$-element cover, it already supplied $p^{e_2}$ unused elsewhere! Appending $1$ fresh multiple of $c_2 \le \fl{M/k}$ costs at most $u + 3 \le k$ slots ($5 + 3 = 8$, $6 + 3 = 9$). If $y$ is already in the $u$-element cover, $p^{e_1}$ is already paid; picking a second distinct multiple $y' \neq y$ of $p^{e_2}$ (or noting $p^{e_2}$ is already covered in the $u$-element cover if $M_{p^{e_2}}$ already had $\ge 2$ elements) and appending two fresh multiples for $c_1, c_2 \le \fl{M/k}$ costs at most $u + 3 \le k$ slots ($5 + 3 = 8$, $6 + 3 = 9$).
+\end{itemize}
+Finally, if $p \ge 11$ satisfies $p > M/3$, then $|M_p \cap [2, M]| = \fl{M/p} \le 2$, contradicting that $p$ divides at least three elements of $A$ (and when $M \ge 33$, every prime $p > M/3$ exceeds $11$, hence is excluded).
+\end{proof}
+
+\stephead{Algorithmic filters and CRT shift check for $M \le 512$.}
+Fixing $(n, k) \in \{(6, 8), (7, 9)\}$ and $M \in [k + 1, 512]$, \texttt{finite/enumerate.cpp} generates all sets $A \ni M$ satisfying Lemma~\ref{lem:pruning} (and deduplicates target products per $M$ on first occurrence) using $64$-bit unsigned integers (\texttt{uint64\_t}, overflow-free since $M^7 \le 512^7 = 2^{63} < 2^{64}$). Each surviving set is tested against:
+\begin{enumerate}[label=(\arabic*), leftmargin=2.2em, itemsep=2pt, topsep=2pt]
+  \item \emph{Per-prime valuation bounds} (Lemma~\ref{lem:val-anchors}) with $0$, $1$, or $2$ anchor divisors chosen from $A$;
+  \item \emph{Subset cumulative-GCD dynamic programming} (Lemma~\ref{lem:cum-gcd}(i)--(ii)) over subsets of $A$;
+  \item \emph{General target factorizations} (\texttt{finite/run.py}), searching divisors $d \le M$ of intermediate products $T$ with $\gcd(T/d, d) \le \fl{M/k}$;
+  \item \emph{Exact CRT shift scanning} (\texttt{finite/check\_shifts.cpp}) on every surviving set.
+\end{enumerate}
+For the CRT scan, define
 \[
-  \sum_{j \ge 1:\, p^j \le M} \max\!\left(c_j,\ \min\!\left(c_j + t,\, \fl{M/p^j}\right)\right).
+  L := \prod_{p \mid P} p^{\min(v_p(P),\, \fl{\log_p M})}.
 \]
-Indeed, the total $p$-adic valuation is the sum over $j \ge 1$ of the number of chosen multiples of $p^j$. If the pre-selected positions contain more than $c_j$ multiples of $p^j$, the right-hand side only increases, and the same batch of $t$ highest-valuation remaining positions contributes simultaneously to every layer $p^j$. Taking the union over all primes $p \mid P$ covers $P$.
-
-\stephead{Global proof of $g(6) \le 8$.}
-For $M \le 512$, we use the exhaustive $6$-modulus verification of Section~\ref{sec:small}. Suppose now that $M \ge 513$.
-
-If every prime dividing any element of $A$ is at most $C = \fl{M/8}$, then every $a \in A$ factors as $a = uv$ with $u, v \le C$: take $(u, v) = (a, 1)$ when $a \le C$; if $a > C$ has a prime factor $p \ge 8$, set $u = p \le C$ and $v = a/p \le M/8$, so $v \le C$; otherwise all prime factors of $a$ are at most $7$, and multiplying them sequentially until the partial product first reaches at least $8$ produces a divisor $u \in [8, 49]$ (as $7 \cdot 7 = 49 < C$), again leaving $v = a/u \le \fl{M/8} = C$. Using $g(5) = 6$ to cover five elements of $A$ and appending two fresh multiples for $u, v$ covers all six elements in at most $8$ positions.
-
-Otherwise some prime $p > M/8$ divides $d \ge 1$ elements of $A$, say $pc_1, \ldots, pc_d$ with distinct cofactors $1 \le c_i \le 7$. First cover the $6 - d$ elements outside the group in at most $g(6 - d)$ positions ($g(0) = 0$). Then select $d$ distinct multiples of $p$ in $I$, taking one of them to be a multiple of $p \max c_i$. If that multiple was already chosen, we save one new position and spend one fresh position on $\max c_i$; any other overlap among the $d$ multiples already contributes a factor of $p$ that was not needed outside the group. Thus we add at most $d$ new positions while paying $p^d \max c_i$. When $d = 1$, we are done ($g(5) + 1 = 7 \le 8$). When $d \in \{2, 3\}$, the product of the remaining $d - 1$ cofactors is at most $5 \cdot 6 = 30 \le \fl{M/8}$, requiring at most one more position ($g(4) + 3 = 8$, $g(3) + 4 = 8$). When $d \in \{4, 5, 6\}$, the remaining cofactors lie in $\{1, \ldots, 6\}$, which partition into $\{1, 2, 3, 4\}$ (lcm $12 \le \fl{M/8}$) and $\{5, 6\}$ (product $30 \le \fl{M/8}$), requiring at most two more positions ($g(2) + 6 = 8$, $g(1) + 7 = 8$, $0 + 8 = 8$). Hence $g(6) \le 8$ for all $M$.
-
-\section{Exhaustive Check for Small Maxima: $M \le 512$}\label{sec:small}
-
-Our verification suite first certifies $g(6) \le 8$ for all $M \le 512$, and then certifies $g(7) \le 9$ for all $M \le 512$. Whenever $M$ does not exceed the budget $k$, taking all of $I$ works because $P \mid M!$ and the product of any $M$ consecutive integers is divisible by $M!$.
-
-Fix $M$ and a budget $k$. It suffices to inspect $n$-element subsets $A$ that are upward closed under taking multiples $\le M$: otherwise some $a \in A$ has an unselected multiple $a' \le M$, and replacing $a$ by $a'$ makes the target product divisible by the original one while strictly increasing $\sum_{x \in A} x$. Additional structural prunings (elements $\le \fl{M/k}$ and primes $p \ge 11$ dividing at most two moduli) are documented in \texttt{finite/README.md}.
-
-Each surviving set is checked against the valuation estimates (zero, one, or two anchors) and cumulative-GCD criteria of Section~\ref{sec:tools}. For any remaining set, define
-\[
-  L = \prod_{p \mid P} p^{\min(v_p(P),\, \lfloor \log_p M \rfloor)}.
-\]
-Every integer $x$ is divisible by $\gcd(x, L)$, so a valid cover computed from the truncated contributions $\gcd(x, L)$ guarantees a true cover. For every starting residue $x \bmod L$, \texttt{finite/check\_shifts.cpp} finds at most $k$ distinct offsets whose $\gcd(x+j, L)$ values cover $P$. Because such a cover remains valid until just before its leftmost selected element leaves the shifting window, the checker skips entire contiguous blocks of starting residues at once. All sets pass; Table~\ref{tab:finite512} summarizes the run.
+Because every $b \in \Z$ is divisible by $\gcd(b, L)$, any valid cover of $P$ computed solely from the truncated gcd values $\gcd(b, L)$ certifies a genuine cover of $P$. For every starting residue $x \bmod L$, \texttt{check\_shifts.cpp} finds a subset of at most $k$ distinct offsets in $\{0, \ldots, M-1\}$ covering $P$ (using greedy search backed by exact backtracking). Whenever a valid cover is found, it remains valid as the window shifts rightward until just before its leftmost chosen offset exits the interval, skipping entire contiguous runs of starting residues simultaneously. All instances pass, with $0$ failures (Table~\ref{tab:finite512}). Specifically, for $(n, k) = (6, 8)$ across all $504$ maxima $9 \le M \le 512$, $5\,965$ sets enter per-set tests, $2$ require general factorization, and $1$ reaches the CRT scan ($L = 514\,800$); for $(n, k) = (7, 9)$ across $10 \le M \le 512$, $7\,886\,270$ sets enter, $1\,754$ undergo general factorization, $12$ are rescued by high-prime group checks ($M \ge 100$), and $22$ reach the CRT scan (largest $L = 10\,810\,800$).
 
 \begin{table}[htbp]
 \centering
 \small
+\caption{Summary of exhaustive finite checks for $M \le 512$ (\texttt{finite/run.py})}
+\label{tab:finite512}
+\vspace{4pt}
 \begin{tabular}{@{}lrr@{}}
 \toprule
 Finite verification metric ($M \le 512$) & Six moduli ($\le 8$ slots) & Seven moduli ($\le 9$ slots) \\
 \midrule
-Sets entering per-set checks      & $5\,965$     & $7\,886\,270$ \\
-Sets reaching CRT shift check     & $1$          & $22$ \\
-Largest CRT period $L$            & $514\,800$   & $10\,810\,800$ \\
+Maxima enumerated ($k+1 \le M \le 512$) & $504$        & $503$ \\
+Sets entering per-set checks            & $5\,965$     & $7\,886\,270$ \\
+General factorization checks            & $2$          & $1\,754$ \\
+Sets reaching CRT shift check           & $1$          & $22$ \\
+Largest CRT period $L$                  & $514\,800$   & $10\,810\,800$ \\
 \bottomrule
 \end{tabular}
-\caption{Summary of exhaustive finite checks for $M \le 512$ (\texttt{finite/run.py}).}
-\label{tab:finite512}
 \end{table}
 
-\stephead{Eliminating primes $p > M/9$ in the intermediate and long ranges.}
-Suppose $M \ge 513$ and some prime $p > M/9$ divides $d$ elements of $A$, written $pc_i$ with $h = \max c_i \le 8$ and $R = \prod c_i$. First cover the $7 - d$ elements outside the group using at most $t = g(7 - d)$ positions ($g(0) = 0$). The $h$ consecutive multiples of $p$ in $I$ have quotients $x + 1, \ldots, x + h$ for some integer $x$. Enumerate every overlap subset $O \subseteq \{1, \ldots, h\}$ of size $|O| \le t$ (indices whose $p$-multiples were already selected outside the group), and search for a disjoint subset $S \subseteq \{1, \ldots, h\} \setminus O$ satisfying $|O| + |S| \ge d$, which pays $p^d$ in full while crediting cofactor divisors only on the fresh positions $S$.
+\begin{proposition}[Elimination of Primes $p > M/9$ for $M \ge 513$]\label{prop:high-primes}
+Let $M \ge 513$, $|A| = 7$ with $\max A = M$, and $I \subset \Z_{\ge 1}$ of length $M$. If some prime $p > M/9$ divides at least one element of $A$, then $\tau(A, I) \le 9$.
+\end{proposition}
 
-Let $Q = \operatorname{lcm}\{u \le h : u \mid R\}$. For each $x \bmod Q$, divide $R$ by $\gcd\bigl(R, \prod_{i \in S} \gcd(x + i, Q)\bigr)$. Whenever the quotient splits into at most $9 - t - |S|$ factors each at most $15$, appending fresh multiples finishes the cover because $\fl{M/9} \ge 15$ for all $M \ge 135$. Running \texttt{finite/check\_high\_groups.cpp} verifies all $254$ cofactor sets, all $42\,167$ $(C, x \bmod Q)$ pairs, and all $2\,237\,536$ overlap cases with $0$ failures. Consequently, in every remaining case we may assume all prime divisors of elements of $A$ are at most $M/9$.
-
-\section{Compressing Potential Counterexamples into Prime Pairs}\label{sec:large}
-
-Let $M \ge 513$ and suppose $A$ requires at least $10$ positions. By Section~\ref{sec:small}, every prime divisor of $P$ is at most $M/9$.
-
-First, every prime $p \ge 11$ must divide at least three distinct elements of $A$. Indeed, if $p$ divides only one element $a = p^e c$, cover the remaining six elements in at most $g(6) \le 8$ positions and pick a multiple of $a$; if already chosen, $p^e$ is covered and appending one fresh multiple of $c \le M/11 \le \fl{M/9}$ suffices. If $p$ divides exactly two elements $p^e c$ and $p^f d$ ($e \ge f$), cover the other five elements in $g(5) = 6$ positions, pick a multiple of $p^e c$, and pick another distinct multiple of $p^f$ (which exists since two elements of $A$ are divisible by $p^f$). If the first multiple is fresh, one fresh multiple of $d$ suffices; if already selected, fresh multiples of $c$ and $d$ suffice. Both cases use at most $9$ positions.
-
-Second, no two distinct elements $a, b \in A$ can have product factoring into three integers bounded respectively by $\fl{M/7}$, $\fl{M/8}$, and $\fl{M/9}$: otherwise covering the remaining five elements in $6$ positions and appending three fresh multiples settles $A$ in $9$ positions. In particular, if $p \ge 11$ satisfies $p^2 \le M/7$, choosing two multiples $a, b \in A$ of $p$ and factoring $ab = p^2 \cdot (a/p) \cdot (b/p)$ puts $p^2 \le M/7$ in the first bin and $a/p, b/p \le M/11 \le \fl{M/9}$ in the remaining two bins. Therefore every prime factor $p \ge 11$ in a counterexample satisfies
+\begin{proof}
+Note $p > M/9 \ge 57$, so $p \ge 59$ and $p^2 > M^2/81 > M$ (for $M \ge 513 > 81$), meaning $v_p(a) = 1$ for every $a \in A$ divisible by $p$. Let $G := \{a \in A : p \mid a\} = \{p c_1, \ldots, p c_d\}$ with $1 \le d \le 7$, distinct cofactors $1 \le c_i \le 8$, $h := \max c_i \le 8$, and $R := \prod_{i=1}^d c_i$. Cover $A \setminus G$ using $B_0 \subseteq I$ of size $|B_0| \le t := g(7 - d)$ via Lemma~\ref{lem:basic-tools}(ii) and Theorem~\ref{thm:g6} ($g(0)=0$). Write the consecutive multiples of $p$ inside $I$ as $p(x + 1), p(x + 2), \ldots, p(x + m)$ ($m \ge h \ge d$, since $ph \le M \Rightarrow |M_p| \ge h$); restricting to the first $h$ of them, let $O := \{i \in \{1, \ldots, h\} : p(x + i) \in B_0\}$ be the overlap indices ($|O| \le t$). Put
 \[
-  \sqrt{M/7} < p \le M/9.
+  Q := \operatorname{lcm}\{u \in [1, h] : u \mid R\}.
 \]
-We refer to primes in this range as \emph{large prime factors}, counted with multiplicity. Every element of $A$ contains at most two large prime factors, since $(M/7)^{3/2} > M$ for $M > 343$.
+For any disjoint subset $S \subseteq \{1, \ldots, h\} \setminus O$ satisfying $|O| + |S| \ge d$, adjoining $\{p(x + i) : i \in S\}$ to $B_0$ pays $p^d$ in full and, because $S \cap O = \emptyset$ and every $p(x + i)$ ($i \in S$) is a fresh element of $I \setminus B_0$, contributes $\gcd\bigl(R, \prod_{i \in S} \gcd(x + i, Q)\bigr)$ toward the cofactor product $R$ without double-counting any element of $B_0$. Note $\fl{M/9} \ge \fl{513/9} = 57 \ge 15$ for all $M \ge 513$ (indeed for all $M \ge 135$). Exhaustively enumerating every nonempty cofactor subset $\{c_1, \ldots, c_d\} \subseteq \{1, \ldots, 8\}$ ($254$ nonempty subsets with $d \le 7$), every residue $x \bmod Q$ ($42\,167$ total $(C, x \bmod Q)$ pairs), and every overlap mask $O \subseteq \{1, \ldots, h\}$ with $|O| \le t$ ($2\,237\,536$ total cases), \texttt{finite/check\_high\_groups.cpp} finds in every case a disjoint subset $S \subseteq \{1, \ldots, h\} \setminus O$ with $|O| + |S| \ge d$ such that the remaining cofactor demand $R / \gcd\bigl(R, \prod_{i \in S} \gcd(x + i, Q)\bigr)$ splits into at most $9 - t - |S|$ integers each at most $15 \le \fl{M/9}$, with $0$ failures. Appending one fresh multiple of each leftover factor uses at most $t + |S| + (9 - t - |S|) = 9$ positions total.
+\end{proof}
 
-\stephead{For $M \ge 12\,348$, every element contains exactly two large prime factors.}
-Suppose some element $a \in A$ contains at most one large prime factor, and pick any second element $b \in A$. Together $a$ and $b$ have at most three large prime factors. Insert the prime factors of $ab$ in descending order greedily into the three bins of capacities $\fl{M/7}$, $\fl{M/8}$, $\fl{M/9}$. If $r$ is the first prime factor that fails to fit in any bin, then all three bins are already nonempty (as $r \le M/9$) and contain partial products strictly exceeding $M/(7r)$, $M/(8r)$, and $M/(9r)$. Since at least four prime factors of size at least $r$ have now been encountered, $r$ cannot be a large prime, so $r \le 7$ and
+\section{Structural Compression for \texorpdfstring{$M \ge 12\,348$}{M >= 12348}}\label{sec:large}
+
+Suppose throughout Sections~\ref{sec:large} and~\ref{sec:multigraphs} that $M \ge 513$ and $\tau(A, I) \ge 10$ for a $7$-element set $A \subset \{2, \ldots, M\}$ with $\max A = M$ and an interval $I \subset \Z_{\ge 1}$ of length $M$. By Proposition~\ref{prop:high-primes}, every prime $p \mid P$ satisfies $p \le \fl{M/9}$, and by Lemma~\ref{lem:pruning}(3) (for $n=7, k=9$, proved using Theorem~\ref{thm:g6}), every prime $p \ge 11$ divides at least three distinct elements of $A$.
+
+\begin{lemma}[Three-Bin Incompatibility and Large-Prime Range]\label{lem:large-primes}
+Under the assumptions above ($M \ge 513$, $\tau(A, I) \ge 10$):
+\begin{enumerate}[label=(\roman*), leftmargin=2.2em, itemsep=2pt, topsep=2pt]
+  \item No two distinct elements $a, b \in A$ have product $ab$ factoring as $ab = x y z$ with $1 \le x \le \fl{M/7}$, $1 \le y \le \fl{M/8}$, and $1 \le z \le \fl{M/9}$.
+  \item Every prime factor $p \ge 11$ of $P$ satisfies
+  \[
+    \sqrt{M/7} < p \le \fl{M/9}.
+  \]
+  We call primes in this interval \emph{large primes}.
+  \item Each $a \in A$ has at most two large prime factors counted with multiplicity.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For (i), if $ab = xyz$ packed into $(\fl{M/7}, \fl{M/8}, \fl{M/9})$, covering $A \setminus \{a, b\}$ using $g(5) \le 6$ positions and greedily appending fresh multiples of $x$ (having $\ge 7$ multiples in $I$), $y$ ($\ge 8$), and $z$ ($\ge 9$) would cover $A$ in at most $6 + 3 = 9$ positions, contradicting $\tau(A, I) \ge 10$.
+
+For (ii), if a prime $p \ge 11$ dividing $P$ satisfied $p^2 \le M/7$ (so $p^2 \le \fl{M/7}$), since $p$ divides at least three elements of $A$, we could choose two distinct elements $a, b \in A$ divisible by $p$. Writing $ab = p^2 \cdot (a/p) \cdot (b/p)$ places $p^2 \le \fl{M/7}$ in the first bin and $a/p, b/p \le M/11 \le \fl{M/9}$ in the remaining two bins, contradicting~(i). Hence $7p^2 > M$, i.e., $p > \sqrt{M/7}$.
+
+For (iii), three large prime factors in a single $a \in A$ would force $a > (M/7)^{3/2} = M \cdot \sqrt{M/343} > M$ since $M \ge 513 > 343$.
+\end{proof}
+
+\begin{proposition}[Greedy Three-Bin Packing Inequality]\label{prop:greedy-3bin}
+Let $M \ge 513$ and let $a, b \in \{2, \ldots, M\}$ satisfy Lemma~\ref{lem:large-primes}(ii) (every prime $p \ge 11$ dividing $ab$ satisfies $\sqrt{M/7} < p \le M/9$) and contain at most three prime factors $p \ge 11$ counted with multiplicity. If $ab$ fails to factor into $(\fl{M/7}, \fl{M/8}, \fl{M/9})$, then
 \[
-  ab > \frac{M^3}{504 r^2} \ge \frac{M^3}{24\,696}.
+  ab > \frac{M^3}{24\,696}.
 \]
-When $M \ge 24\,696$, this contradicts $ab \le M^2$. The intermediate range $12\,348 \le M \le 24\,695$ is settled by the finite pair certificate below.
+\end{proposition}
 
-\stephead{Finite certificate when some element has at most one large prime factor ($12\,348 \le M \le 24\,695$).}
-For each integer $2 \le a \le 24\,695$, any interval length $M \in [12\,348, 24\,695]$ in which $a$ can remain eligible must satisfy
+\begin{proof}
+Sort the prime factors of $ab$ (with multiplicity) in nonincreasing order and insert them greedily one by one into three bins of capacities $C_1 := \fl{M/7}$, $C_2 := \fl{M/8}$, $C_3 := \fl{M/9}$, starting with bin products $P_1 = P_2 = P_3 = 1$, placing each prime into any bin where the updated product stays within capacity. Because $ab$ fails to pack into $(C_1, C_2, C_3)$, let $r$ be the first prime factor in the list that cannot fit into any of the three bins. Since $r \le M/9 = C_3 \le C_2 \le C_1$, every bin must already be nonempty ($P_i > 1$), so at least three prime factors strictly precede $r$ in the descending order, meaning at least four prime factors $\ge r$ occur in $ab$. As $ab$ contains at most three prime factors $\ge 11$, the fourth-largest prime factor $r$ must satisfy $r \le 7$.
+
+Furthermore, because $r$ fails to fit into bin $i \in \{1, 2, 3\}$, we have $r P_i \ge C_i + 1 > M/(6 + i)$ for each $i = 1, 2, 3$. Since $r P_1 P_2 P_3 \mid ab$, we obtain
 \[
-  \max\bigl(\{12\,348, a\} \cup \{9p : p \ge 11,\, p \mid a\}\bigr)
-  \le M \le
-  \min\bigl(\{24\,695\} \cup \{7p^2 - 1 : p \ge 11,\, p \mid a\}\bigr).
+  ab \ge r P_1 P_2 P_3 = \frac{(r P_1)(r P_2)(r P_3)}{r^2} > \frac{(M/7)(M/8)(M/9)}{r^2} = \frac{M^3}{504 r^2} \ge \frac{M^3}{504 \cdot 7^2} = \frac{M^3}{24\,696}. \qedhere
 \]
-Discard $a$ if this range is empty or if $a$ has more than two prime factors $\ge 11$. For every pair of distinct candidates $a, b$ whose combined count of primes $\ge 11$ is at most $3$ and whose $M$-ranges overlap, let $m$ be the minimum of the overlap. Since bin capacities increase monotonically with $M$, it suffices to check 3-bin packing at $M = m$.
+\end{proof}
 
-Whenever $24\,696 ab \le m^3$, the greedy inequality above already guarantees 3-bin packability; for every remaining pair, \texttt{large/verify\_pairs.cpp} performs exact backtracking over all placements of the prime factors of $ab$ into $(\fl{m/7}, \fl{m/8}, \fl{m/9})$. The inequality screens $44\,408\,626$ pairs and exact backtracking verifies all $6\,249\,278$ remaining pairs, with zero failures.
+\begin{corollary}[Exact Two-Large-Prime Representation for $M \ge 12\,348$]\label{cor:two-large}
+If $M \ge 12\,348$ and $\tau(A, I) \ge 10$, then every $a_i \in A$ ($1 \le i \le 7$) contains exactly two large prime factors (counted with multiplicity) and therefore factors uniquely up to order of primes as
+\begin{equation}\label{eq:ai-form}
+  a_i = c_i u_i v_i, \qquad 1 \le c_i \le 6, \qquad \sqrt{M/7} < u_i \le v_i \le \fl{M/9},
+\end{equation}
+where $u_i, v_i \in \PP$ are large primes (possibly $u_i = v_i$).
+\end{corollary}
 
-Consequently, in any counterexample with $M \ge 12\,348$, all seven elements take the form
+\begin{proof}
+Suppose some $a \in A$ had at most one large prime factor, and pick any distinct $b \in A \setminus \{a\}$. By Lemma~\ref{lem:large-primes}(iii), $b$ has at most two large prime factors, so $ab$ has at most three large prime factors and fails to pack into $(\fl{M/7}, \fl{M/8}, \fl{M/9})$ by Lemma~\ref{lem:large-primes}(i). Proposition~\ref{prop:greedy-3bin} gives $M^2 \ge ab > M^3/24\,696$, impossible for all $M \ge 24\,696$.
+
+To bridge the remaining range $12\,348 \le M \le 24\,695$, observe that any $2 \le a \le 24\,695$ compatible with Lemma~\ref{lem:large-primes}(ii) at scale $M$ must satisfy
+\begin{align*}
+  L(a) &:= \max\bigl(\{12\,348, a\} \cup \{9p : p \ge 11,\, p \mid a\}\bigr) \le M, \\
+  U(a) &:= \min\bigl(\{24\,695\} \cup \{7p^2 - 1 : p \ge 11,\, p \mid a\}\bigr) \ge M,
+\end{align*}
+and carry at most two primes $\ge 11$ with multiplicity. For every pair of distinct candidates $a < b$ whose combined count of primes $\ge 11$ is at most $3$ and whose $M$-intervals overlap ($m := \max(L(a), L(b)) \le \min(U(a), U(b))$), monotonicity of the capacities $(\fl{M/7}, \fl{M/8}, \fl{M/9})$ implies that packing at $M = m$ suffices for the entire overlap. Running \texttt{large/verify\_pairs.cpp} tests all such pairs in exact $128$-bit/integer arithmetic: Proposition~\ref{prop:greedy-3bin} ($24\,696 ab \le m^3$) screens $44\,408\,626$ pairs immediately, and exact recursive prime-factor backtracking verifies all $6\,249\,278$ remaining pairs, finding $0$ unpackable pairs.
+
+Thus every $a_i \in A$ has at least two—and by Lemma~\ref{lem:large-primes}(iii), exactly two—large prime factors $u_i \le v_i$. Writing $a_i = c_i u_i v_i$, any prime factor of $c_i$ is at most $7$ (since any prime $\ge 11$ in $a_i$ satisfies Lemma~\ref{lem:large-primes}(ii) and is already large, while $a_i$ has only two large prime factors), and $c_i \cdot (M/7) < c_i u_i v_i = a_i \le M$ forces $1 \le c_i \le 6$.
+\end{proof}
+
+\begin{lemma}[Order-Statistic Domination and Four-Slot Tail Packing]\label{lem:cofactor-tail}
+Assume $M \ge 12\,348$, write $a_i = c_i u_i v_i$ ($1 \le i \le 7$) as in Corollary~\ref{cor:two-large} indexed with $1 \le c_1 \le c_2 \le \cdots \le c_7 \le 6$, and suppose five positions of $I$ have already covered some ten of the fourteen large prime tokens $\{u_i, v_i\}_{i=1}^7$. Let $w_1 \ge w_2 \ge w_3 \ge w_4$ be the remaining four large prime tokens (with multiplicity), and define for $1 \le i \le 7$
 \[
-  a_i = c_i u_i v_i, \qquad 1 \le c_i \le 6,
+  R_i := \frac{7}{\max(c_i, c_3)^2}, \qquad S_i := \min\!\left(R_i,\; \frac{1}{c_i}\right).
 \]
-where $u_i, v_i > \sqrt{M/7}$ are large primes (possibly equal), forcing $c_i < 7$ from $u_i v_i > M/7$.
+Let $B_1 \ge B_2 \ge B_3 \ge B_4$ be the four largest values in the $14$-element multiset $\{R_i, S_i\}_{i=1}^7$. Then:
+\begin{enumerate}[label=(\roman*), leftmargin=2.2em, itemsep=2pt, topsep=2pt]
+  \item $w_j^2 / M \le B_j$ holds for every $j \in \{1, 2, 3, 4\}$.
+  \item There exists a permutation $(\beta_6, \beta_7, \beta_8, \beta_9)$ of $(B_1, B_2, B_3, B_4)$ and a factorization $\prod_{i=1}^7 c_i = f_6 f_7 f_8 f_9$ ($f_k \in \Z_{\ge 1}$) such that pairing the prime corresponding to $\beta_k$ with $f_k$ fits inside slot capacity $\fl{M/k}$ simultaneously for all $k \in \{6, 7, 8, 9\}$.
+\end{enumerate}
+\end{lemma}
 
-\stephead{Reserving capacity for the final four slots.}
-Sort the cofactors $c_1, \ldots, c_7$ in nondecreasing order and let $c_{(3)}$ denote the third smallest cofactor. Every large prime $p$ divides at least three elements of $A$, hence at least one element $a_j = c_j u_j v_j$ with $c_j \ge c_{(3)}$. Since its partner large prime in $a_j$ exceeds $\sqrt{M/7}$, we have $c_j p \sqrt{M/7} < a_j \le M$, so $p^2/M < 7/c_j^2 \le 7/c_{(3)}^2$. Combined with $c_i p \sqrt{M/7} < a_i \le M$ inside $a_i$ itself, and noting that the smaller of $\{u_i, v_i\}$ satisfies $c_i \min(u_i, v_i)^2 \le a_i \le M$, the ratios $u_i^2/M$ and $v_i^2/M$ are bounded respectively by
+\begin{proof}
+Fix any $i \in \{1, \ldots, 7\}$. Every large prime $p$ dividing $a_i$ divides at least three distinct elements of $A$ by Lemma~\ref{lem:pruning}(3), hence divides some $a_r = c_r u_r v_r$ with $r \ge 3$, where $c_r \ge c_3$. Because its partner large prime in $a_r$ exceeds $\sqrt{M/7}$, we have $c_3 p \sqrt{M/7} \le c_r p \sqrt{M/7} < a_r \le M$, so $p^2/M < 7/c_3^2$. Inside $a_i$ itself we similarly have $p^2/M < 7/c_i^2$, so both $u_i^2/M$ and $v_i^2/M$ are strictly below $R_i = 7/\max(c_i, c_3)^2$. For the smaller prime $u_i \le v_i$, we also have $c_i u_i^2 \le c_i u_i v_i = a_i \le M$, so $u_i^2/M \le S_i$.
+
+Now let $x_1 \ge x_2 \ge \cdots \ge x_{14}$ be the sorted rearrangement of $\{v_i^2/M, u_i^2/M\}_{i=1}^7$, and $b_1 \ge b_2 \ge \cdots \ge b_{14}$ be the sorted rearrangement of $\{R_i, S_i\}_{i=1}^7$. Because $v_i^2/M \le R_i$ and $u_i^2/M \le S_i$ pair-by-pair, for every $j \in \{1, \ldots, 14\}$ at least $j$ indices in the upper sequence are at least $x_j$, whence $\#\{r : b_r \ge x_j\} \ge j$ and therefore $x_j \le b_j$. Since $\{w_1^2/M, \ldots, w_4^2/M\}$ is a $4$-element sub-multiset of $\{x_1, \ldots, x_{14}\}$, we have $w_j^2/M \le x_j \le b_j = B_j$ for each $j = 1, 2, 3, 4$, proving~(i).
+
+For (ii), if a prime $w$ satisfies $w^2/M \le \beta$ and we assign to slot $k \in \{6, 7, 8, 9\}$ a divisor $f \le \fl{\sqrt{12\,348 / (k^2 \beta)}}$, then $M \ge 12\,348$ implies
 \[
-  R_i = \frac{7}{\max(c_i, c_{(3)})^2}, \qquad S_i = \min\!\left(R_i,\, \frac{1}{c_i}\right),
+  (w f)^2 = w^2 f^2 \le (M \beta)\cdot \frac{12\,348}{k^2 \beta} \le M \cdot \frac{M}{k^2} = \frac{M^2}{k^2},
 \]
-where $S_i$ applies to the smaller prime factor. As shown in Section~\ref{sec:multigraphs}, five positions suffice to pay five pairs of large prime factors, leaving four remaining large prime tokens. Taking the four largest values among the fourteen bounds $\{R_i, S_i\}_{i=1}^7$ in nonincreasing order, the $j$-th largest remaining prime $w_j$ has $w_j^2/M$ bounded by the $j$-th largest bound.
+so $w f \le M/k$, i.e., $w f \le \fl{M/k}$. Notice that $\operatorname{lcm}(1^2, 2^2, 3^2, 4^2, 5^2, 6^2) = 3600$, so clearing denominators by $3600$ turns every bound $R_i, S_i$ into an integer and makes $\fl{\sqrt{12\,348/(k^2 \beta)}}$ exact in integer arithmetic. Across all $\binom{6 + 7 - 1}{7} = 792$ nondecreasing cofactor multisets $(c_1, \ldots, c_7) \in \{1, \ldots, 6\}^7$, \texttt{large/verify\_cofactors.py} (and independently \texttt{cofactor\_792\_kernel\_check} inside Lean~4's kernel via \texttt{decide}) checks every permutation of $(B_1, B_2, B_3, B_4)$ across slots $6, 7, 8, 9$ and verifies that the prime factors of $\prod_{i=1}^7 c_i$ pack into the resulting capacities, with $0$ failures.
+\end{proof}
 
-We may assign these four remaining primes to slots $k = 6, 7, 8, 9$ in any permutation. If slot $k$ receives a prime $w$ subject to upper bound $R$, then $w \le \sqrt{M R}$, so slot $k$ can simultaneously absorb an extra cofactor divisor up to $\fl{\sqrt{12\,348 / (k^2 R)}}$, since the product of $w$ and this extra factor is at most $\sqrt{M R} \cdot \sqrt{M/(k^2 R)} = M/k$. Across all $792$ unordered multisets $(c_1, \ldots, c_7) \in \{1, \ldots, 6\}^7$, \texttt{large/verify\_cofactors.py} enumerates every permutation of the four largest upper bounds in exact rational and integer square-root arithmetic and verifies that the prime factors of $\prod_{i=1}^7 c_i$ pack into the four extra-factor capacities.
+\section{Five-Pair Multigraph Certificate (Completing \texorpdfstring{$M \ge 12\,348$}{M >= 12348})}\label{sec:multigraphs}
 
-\section{Certificate for Five Pairings}\label{sec:multigraphs}
-
-View the seven large-prime pairs $\{u_i, v_i\}$ as the edges of a multigraph (allowing parallel edges and self-loops). For any connected component with $e \in \{1, \ldots, 7\}$ edges, we require
+View the seven large-prime pairs $\{u_i, v_i\}_{i=1}^7$ from Corollary~\ref{cor:two-large} as the edges of a $7$-edge multigraph $G$ whose vertex set $V(G)$ consists of the distinct large primes appearing in $A$ (parallel edges and self-loops are permitted; every vertex has degree $\ge 1$, indeed $\ge 3$ unless merged). For each connected component with $e \in \{1, \ldots, 7\}$ edges, set the pairing target
 \[
-  t(1..7) = (1, 2, 2, 3, 4, 4, 5)
+  t(e) := \cl{\frac{2e}{3}}, \qquad\text{so}\qquad t(1..7) = (1, 2, 2, 3, 4, 4, 5).
 \]
-pairings, respectively. If an edge $uv$ appears with multiplicity $m$, the corresponding elements of $A$ have distinct cofactors $c$, so $m u v \le M$ (in fact $c \ge m$ for the largest cofactor among them), ensuring at least $m$ multiples of $uv$ in $I$. Moreover, any two primes $\le \sqrt{M}$ satisfy $uv \le M$ and can be paired at least once even if not joined by an original edge.
 
-Pairings are performed sequentially under two rules:
-\begin{itemize}[nosep,leftmargin=1.8em]
-\item \textbf{Distinct primes $u \neq v$.} At least one endpoint must be fresh (not yet used in prior pairings). Suppose we pick $\ell$ distinct multiples of $uv$ in $I$, where $\ell$ does not exceed the guaranteed multiplicity of $uv$ or the remaining degree demands of $u$ and $v$. Say $u$ is fresh; if $k$ of the $\ell$ chosen positions collide with previously selected positions, the net increase in positions is $\ell - k$, all $\ell$ positions supply $u^\ell$, and each of the $k$ colliding positions only needs a fresh multiple of $v$ to repair it, adding at most $k$ positions for a net cost of at most $\ell$ new positions.
-\item \textbf{Self-loop $u^2$.} The vertex $u$ must have prior paired count at most $1$. Taking a multiple of $u^2$ either adds one new position or, if already selected, lacks at most one factor of $u$, repaired by one fresh multiple of $u$.
+\begin{lemma}[Edge Capacities and Sequential Collision-Repair Pairing]\label{lem:pairing-rules}
+For any pair of (possibly equal) vertices $u, v \in V(G)$, define the guaranteed multiplicity
+\[
+  \mathrm{cap}(u, v) := \max\bigl(\mathrm{mult}_G(u, v),\; 1_{\max(u, v) \le \sqrt{M}}\bigr).
+\]
+Then:
+\begin{enumerate}[label=(\roman*), leftmargin=2.2em, itemsep=2pt, topsep=2pt]
+  \item $I$ contains at least $\mathrm{cap}(u, v)$ distinct multiples of $uv$ (even when $u = v$).
+  \item Maintain a subset $B \subseteq I$ initialized to $\emptyset$ and a usage counter $\mathrm{used}(p) \in \{0, \ldots, \deg_G(p)\}$ tracking the paired multiplicity already achieved at each $p \in V(G)$ inside $\prod_{b \in B} b$. Any finite sequence of steps of the following two types whose batch sizes satisfy $\sum_i \ell_i \le 5$ adds at most $\ell$ elements to $B$ per step (hence $|B| \le \sum_i \ell_i \le 5$ overall) while increasing $\sum_p \mathrm{used}(p)$ by $2\ell$ per step:
+  \begin{itemize}[leftmargin=1.5em, itemsep=2pt, topsep=2pt]
+    \item \emph{Distinct-prime batch ($u \neq v$, size $\ell \ge 1$):} at least one of $\mathrm{used}(u), \mathrm{used}(v)$ is $0$; $\ell \le \mathrm{cap}(u, v)$; and $\mathrm{used}(u) + \ell \le \deg_G(u)$, $\mathrm{used}(v) + \ell \le \deg_G(v)$.
+    \item \emph{Self-loop batch ($u^2$, size $\ell \ge 1$):} $\mathrm{used}(u) \le 1$; $\ell \le \mathrm{cap}(u, u)$; and $\mathrm{used}(u) + 2\ell \le \deg_G(u)$.
+  \end{itemize}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For (i), if $u, v \le \sqrt{M}$, then $uv \le M$, so Lemma~\ref{lem:basic-tools}(i) gives $|M_{uv}| \ge \fl{M/(uv)} \ge 1$. If edge $uv$ has multiplicity $m := \mathrm{mult}_G(u, v) \ge 1$ in $G$, the $m$ elements of $A$ sharing the large-prime pair $\{u, v\}$ are distinct integers in $A$, so their cofactors $c$ are $m$ distinct integers in $\{1, \ldots, 6\}$. Hence the largest cofactor among them is at least $m$, giving $m u v \le c_{\max} u v \le M$, whence $|M_{uv}| \ge \fl{M/(uv)} \ge m$.
+
+For (ii), since the total batch size along the sequence is at most $5$, before a step of size $\ell$ the partial set satisfies $|B| \le 5 - \ell$ (so $|B| + \ell \le 5$ after the step, allowing collision repairs inside slots $\le 9$ because every large prime satisfies $u, v \le \fl{M/9}$ and therefore $|M_u|, |M_v| \ge 9$).
+\begin{itemize}[leftmargin=1.8em, itemsep=2pt, topsep=2pt]
+  \item \emph{Distinct-prime batch ($u \neq v$, assume $\mathrm{used}(u) = 0$):} By~(i), choose a set $S \subseteq M_{uv} \subseteq I$ of $|S| = \ell$ distinct multiples of $uv$. Put $B_1 := B \cup S$ and $k := |S \cap B| \le \ell$, so $|B_1| = |B| + \ell - k$. Because $u \neq v$ and $\mathrm{used}(u) = 0$, every $s \in S$ contributes a factor of $u$, giving $v_u(\prod_{b \in B_1} b) \ge \ell$, while $S \setminus B$ contributes $\ell - k$ factors of $v$ outside $B$, leaving a $v$-deficit of at most $k$. Because $|B_1| + k = |B| + \ell \le 5 < 9 \le |M_v|$, sequentially appending $k$ fresh multiples of $v$ yields $B_2$ with $|B_2| \le |B| + \ell$ and raises $\mathrm{used}(u), \mathrm{used}(v)$ by $\ell$.
+  \item \emph{Self-loop batch ($u^2$):} By~(i), choose $S \subseteq M_{u^2} \subseteq I$ of $|S| = \ell$ distinct multiples of $u^2$. Put $B_1 := B \cup S$ and $k := |S \cap B|$, so $|B_1| = |B| + \ell - k$ and $v_u(\prod_{b \in B_1} b) \ge 2\ell$. If $\mathrm{used}(u) = 0$, set $B_2 := B_1$, which already pays $2\ell$ in $|B| + \ell - k \le |B| + \ell$ slots. If $\mathrm{used}(u) = 1$ and $k = 0$, then $S$ is disjoint from $B$, so $B_2 := B_1$ gives $v_u(\prod_{b \in B_2} b) \ge 1 + 2\ell$ using $|B| + \ell$ slots. If $\mathrm{used}(u) = 1$ and $k \ge 1$, then $|B_1| \le |B| + \ell - 1 \le 4 < 9 \le |M_u|$, so $B_1$ pays at least $2\ell$ and appending a single fresh multiple of $u$ yields $B_2$ with $|B_2| \le |B| + \ell$ and $v_u(\prod_{b \in B_2} b) \ge 2\ell + 1$.
 \end{itemize}
-All single-prime repair factors satisfy $u, v \le M/9$, so fresh multiples always exist within the first $9$ positions.
+Because all steps leave $p$-adic valuations for other primes nondecreasing, induction establishes the claim.
+\end{proof}
 
-If a connected component has more than $t(e)$ vertices, greedily taking $t(e)$ edges along a spanning tree that introduce new vertices pays $t(e)$ pairs in $t(e)$ positions directly. Otherwise the component has $1 \le v \le t(e)$ vertices, of which $1 \le s \le v$ are at most $\sqrt{M}$ (every original edge $u_i v_i \le M$ must have at least one endpoint $\le \sqrt{M}$). Exhaustively enumerating all $e$-edge labeled connected multigraphs without isolated vertices where every edge has an endpoint in $\{1, \ldots, s\}$, and testing recursive pairing bounded by vertex degrees (self-loops counted twice), \texttt{large/verify\_multigraphs.py} confirms that all cases succeed (Table~\ref{tab:multigraphs}).
+\begin{lemma}[Spanning-Tree Pairing for Components with $|V(H)| > t(e)$]\label{lem:tree}
+If a connected component $H \subseteq G$ with $e \in \{1, \ldots, 7\}$ edges has strictly more than $t(e)$ vertices, then $H$ admits $t(e)$ valid distinct-prime steps (each with batch size $\ell = 1$).
+\end{lemma}
+
+\begin{proof}
+Pick an arbitrary starting vertex $r \in V(H)$ and initialize the reached vertex set $T := \{r\}$. While $|T| < t(e) + 1 \le |V(H)|$, connectedness of $H$ ensures some edge $u v \in E(H)$ joins $u \in T$ to $v \in V(H) \setminus T$. Perform the distinct-prime step on $(u, v)$ with $\ell = 1$: this is valid since $v \notin T$ has $\mathrm{used}(v) = 0$, $\mathrm{mult}_H(u, v) \ge 1$, and neither vertex had its previous usage incremented at $v$ (while at $u$, each step increments $\mathrm{used}(u)$ by $1$ only along distinct incident edges of $H$, keeping $\mathrm{used}(u) \le \deg_H(u)$). Adding $v$ to $T$ increases $|T|$ by $1$, terminating after exactly $t(e)$ steps.
+\end{proof}
+
+\begin{proposition}[Partition Sum, Multigraph Enumeration, and Completion of $M \ge 12\,348$]\label{prop:five-pairs}
+Every $7$-element set $A \subset \Z_{\ge 2}$ with $M \ge 12\,348$ satisfies $\tau(A, I) \le 9$.
+\end{proposition}
+
+\begin{proof}
+Assume for contradiction $\tau(A, I) \ge 10$, so Corollary~\ref{cor:two-large} yields the $7$-edge multigraph $G$. Suppose $G$ decomposes into $r$ connected components $H_1, \ldots, H_r$ with $e_1 + \cdots + e_r = 7$ ($e_j \ge 1$). Because $t(e) = \cl{2e/3} \ge 2e/3$, summing over all components immediately yields
+\[
+  \sum_{j=1}^r t(e_j) = \sum_{j=1}^r \cl{\frac{2e_j}{3}} \ge \cl{\sum_{j=1}^r \frac{2e_j}{3}} = \cl{\frac{14}{3}} = 5
+\]
+(also verified inside Lean~4 via \texttt{partition\_sum\_ge\_five}).
+
+For each component $H_j$ with $e = e_j$ edges and $v = |V(H_j)|$ vertices:
+\begin{itemize}[leftmargin=1.8em, itemsep=2pt, topsep=2pt]
+  \item If $v > t(e)$, Lemma~\ref{lem:tree} executes $t(e)$ valid pairing steps within $H_j$.
+  \item If $1 \le v \le t(e)$, observe that every edge $uv \in E(H_j)$ arises from an element $c uv \le M$, so at least one of its endpoints satisfies $p \le \sqrt{M}$. Let $1 \le s \le v$ be the number of vertices of $H_j$ at most $\sqrt{M}$ ($s \ge 1$ since $e \ge 1$). Exhaustively enumerating all $e$-edge labeled connected multigraphs on $\{1, \ldots, v\}$ without isolated vertices in which every edge has an endpoint in $\{1, \ldots, s\}$ (endowing pairs in $\{1, \ldots, s\}^2$ with capacity at least $1$, matching Lemma~\ref{lem:pairing-rules}(i)), \texttt{large/verify\_multigraphs.py} confirms that all $91\,502$ configurations succeed in executing $t(e)$ valid pairing steps (Table~\ref{tab:multigraphs}).
+\end{itemize}
 
 \begin{table}[htbp]
 \centering
 \small
+\caption{Exhaustive connected multigraph verification (\texttt{large/verify\_multigraphs.py})}
+\label{tab:multigraphs}
+\vspace{4pt}
 \begin{tabular}{@{}lrrrrrrr@{}}
 \toprule
 Edges $e$                    & $1$ & $2$ & $3$  & $4$   & $5$    & $6$    & $7$ \\
 \midrule
 Required pairs $t(e)$        & $1$ & $2$ & $2$  & $3$   & $4$    & $4$    & $5$ \\
-Labeled component configs    & $1$ & $6$ & $10$ & $107$ & $1414$ & $4165$ & $85\,799$ \\
+Labeled component configs    & $1$ & $6$ & $10$ & $107$ & $1\,414$ & $4\,165$ & $85\,799$ \\
 \bottomrule
 \end{tabular}
-\caption{Exhaustive multigraph verification (\texttt{large/verify\_multigraphs.py}).}
-\label{tab:multigraphs}
 \end{table}
 
-For every integer partition $e_1 + \cdots + e_r = 7$, the sum $\sum_j t(e_j)$ is at least $5$. Executing pairings component-by-component and stopping as soon as five pairs are reached uses at most five positions and leaves exactly four large prime tokens. Since connected components have disjoint vertex sets, single-prime repairs avoid all previously chosen positions across components. Assigning the remaining four large primes and all cofactors $c_i$ via Section~\ref{sec:large} yields $5 + 4 = 9$ positions, completing the proof for $M \ge 12\,348$.
+Since the components $H_1, \ldots, H_r$ have pairwise disjoint vertex sets, executing valid pairing steps component by component (taking $t(e_j)$ steps per component and stopping as soon as five pairs are reached, reducing the final batch size $\ell$ if needed—which preserves all validity hypotheses of Lemma~\ref{lem:pairing-rules}(ii)) finds $B_1 \subseteq I$ with $|B_1| \le 5$ paying $10$ of the $14$ large prime tokens. Exactly four large prime tokens $w_1 \ge w_2 \ge w_3 \ge w_4$ remain. By Lemma~\ref{lem:cofactor-tail}, $\prod_{i=1}^7 c_i$ factors into $f_6 f_7 f_8 f_9$ such that $w_{\sigma(k)} f_k \le \fl{M/k}$ for $k = 6, 7, 8, 9$. Greedily choosing one fresh multiple in $I \setminus B_1$ for each $w_{\sigma(k)} f_k$ sequentially for $k = 6, 7, 8, 9$ (each having at least $k$ multiples in $I$ when at most $k - 1$ positions have been selected) yields a full cover $B \subseteq I$ of $P = \prod_{i=1}^7 (c_i u_i v_i)$ with $|B| \le 9$, contradicting $\tau(A, I) \ge 10$.
+\end{proof}
 
-\section{Intermediate Exhaustive Enumeration: $513 \le M \le 12\,347$}\label{sec:gap}
+\section{Intermediate Exhaustive Enumeration: \texorpdfstring{$513 \le M \le 12\,347$}{513 <= M <= 12347}}\label{sec:gap}
 
-By Section~\ref{sec:large}, for each $M \in [513, 12\,347]$ we define an incompatibility graph whose vertices are eligible integers $a \le M$, connecting $a$ and $b$ whenever $ab$ fails to pack into capacities $\fl{M/7}$, $\fl{M/8}$, $\fl{M/9}$. Any counterexample must form a $7$-clique containing $M$. Only candidates with $a > M/7$ need to be retained: if $a \le M/7$, any other element $b \le M$ factors into two divisors $\le \fl{M/9}$ just as in Section~\ref{sec:tools} (if $b$ has no prime factor $\ge 9$, the minimal small-prime product reaching $9$ is at most $8 \cdot 7 = 56 \le \fl{513/9}$), so $ab$ packs into three bins.
+The final regime bridging $M \le 512$ (Section~\ref{sec:small}) and $M \ge 12\,348$ (Sections~\ref{sec:large}--\ref{sec:multigraphs}) is the finite interval $513 \le M \le 12\,347$.
 
-For each $M$, \texttt{gap/enumerate.cpp} extends cliques in descending order starting from $M$. Candidates may only contain large primes ($p \ge 11$) satisfying $9p \le M < 7p^2$. Each occurring large prime must divide at least three chosen moduli, and each modulus holds at most two, so at most four distinct large primes can appear; branches whose remaining candidates cannot supply these incidences are pruned. Within each $M$, cliques yielding identical target products are deduplicated. Across all $11\,835$ values of $M$, exactly $4\,290$ admit $M$ as an eligible maximum, generating $183\,795\,332$ leaf $7$-cliques and $6\,957\,902$ distinct targets, all resolved by five methods (Table~\ref{tab:gap}).
+\begin{lemma}[Candidate Pruning for $513 \le M \le 12\,347$]\label{lem:gap-pruning}
+Suppose $M \in [513, 12\,347]$, $\tau(A, I) \ge 10$, and every prime divisor of $P$ is at most $\fl{M/9}$. Then:
+\begin{enumerate}[label=(\roman*), leftmargin=2.2em, itemsep=2pt, topsep=2pt]
+  \item Every $a \in A$ satisfies $a > \fl{M/7}$.
+  \item At most four distinct large primes ($p \ge 11$, necessarily in $(\sqrt{M/7}, \fl{M/9}]$) can divide $P$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For (i), notice first that every integer $b \in \{2, \ldots, M\}$ whose prime divisors are at most $\fl{M/9}$ factors as $b = xy$ with $1 \le x, y \le \fl{M/9}$: if $b \le \fl{M/9}$ take $(b, 1)$; if $b > \fl{M/9}$ has a prime factor $p \ge 11$, set $(x, y) = (p, b/p)$ (noting $b/p \le M/11 \le \fl{M/9}$); otherwise every prime factor of $b$ is at most $7$, and multiplying prime factors sequentially until first reaching $\ge 9$ produces $x \in [9, 8 \cdot 7] = [9, 56]$ with $56 < 57 = \fl{513/9} \le \fl{M/9}$ and $y = b/x \le \fl{M/9}$. Now if some $a \in A$ satisfied $a \le \fl{M/7}$, picking any distinct $b \in A \setminus \{a\}$ and factoring $b = xy$ would pack $ab = a x y$ into $(\fl{M/7}, \fl{M/8}, \fl{M/9})$, contradicting Lemma~\ref{lem:large-primes}(i).
+
+For (ii), by Lemma~\ref{lem:large-primes}(iii) the $7$ elements of $A$ carry at most $14$ large-prime tokens in total, while Lemma~\ref{lem:pruning}(3) requires each occurring large prime to divide at least $3$ elements of $A$; hence at most $\fl{14/3} = 4$ distinct large primes can appear.
+\end{proof}
+
+\stephead{Incompatibility clique enumeration, pruning completeness, and exact deduplication.}
+For each $M \in [513, 12\,347]$, \texttt{gap/enumerate.cpp} selects all eligible candidates $a \in (\fl{M/7}, M]$ having at most two prime factors $\ge 11$ (all satisfying $9p \le M < 7p^2$), builds the pairwise incompatibility graph ($a \sim b$ iff $ab$ fails to pack into $(\fl{M/7}, \fl{M/8}, \fl{M/9})$ via exact prime-factor backtracking), and enumerates all $7$-cliques containing $M$ in descending order. By Lemma~\ref{lem:pruning}(3), Proposition~\ref{prop:high-primes}, Lemma~\ref{lem:large-primes}(i)--(iii), and Lemma~\ref{lem:gap-pruning}(i)--(ii), every $7$-element counterexample with $\max A = M$ must be such a $7$-clique, with at most $4$ distinct large primes and each appearing in at least $3$ elements. At recursive depth $n$ with $\text{slots\_left} = 7 - n$, the search tracks active large primes and exact incidence counts: a branch is pruned only when an active prime already has deficiency $3 - \text{count} > \text{slots\_left}$ (which cannot reach $3$ in remaining elements), when total outstanding deficiencies exceed $2 \times \text{slots\_left}$ (impossible since each remaining element contributes at most $2$ large primes), when adding an element $a$ violates $3 - \text{count}$ on remaining candidates, or when introducing new large primes would exceed $4$ total large primes or push remaining obligations past $2(\text{slots\_left} - 1)$. Hence no eligible counterexample can ever be skipped.
+
+All intermediate products fit safely without overflow: $ab \le 12\,347^2 = 152\,448\,409 < 2^{31}$ and $7p^2 \le 7 \cdot 1371^2 = 13\,157\,487 < 2^{31}$ in $32$-bit signed integers, while target products $P \le M^7 \le 12\,347^7 < 2^{128}$ fit inside \texttt{unsigned \_\_int128}, with zero floating-point arithmetic. Within each fixed $M$, \texttt{tested\_products} (\texttt{std::unordered\_set<unsigned \_\_int128>}) keys entries by the \textbf{exact $128$-bit integer product $P$}: the custom hash mixes the upper and lower $64$-bit words only for bucket indexing, while set membership is decided by exact $128$-bit equality \texttt{==} (so hash collisions are resolved cleanly without merging distinct targets). Because covering $(A, I)$ depends solely on $M$, $I$, and $P = \prod_{a \in A} a$, any certificate giving $\tau(A, I) \le 9$ for $(M, P)$ simultaneously settles every $7$-clique having the same product $P$.
+
+Across all $11\,835$ values of $M$, $4\,290$ admit $M$ as an eligible maximum, generating $183\,795\,332$ leaf $7$-cliques and $6\,957\,902$ distinct targets $(M, P)$, all resolved by five methods (Table~\ref{tab:gap}):
+\begin{enumerate}[label=(\arabic*), leftmargin=2.2em, itemsep=2pt, topsep=2pt]
+  \item \texttt{one\_modulus}: checking whether some $a \in A$ satisfies $\gcd(P/a, a) \le \fl{M/9}$;
+  \item \texttt{separate\_primes}: checking Lemma~\ref{lem:val-anchors} with $B_0 = \emptyset$ and $\sum_{p \mid P} t_p \le 9$;
+  \item \texttt{two\_moduli}: checking whether some ordered distinct pair $(a, b) \in A^2$ makes $H_0 := P/(ab)$, $g_1 := \gcd(H_0, a)$, and $g_2 := \gcd(P/b, b)$ satisfy either $g_1 \le \fl{M/7}$ with $g_2 = f_1 f_2$ ($f_1 \le \fl{M/9},\, f_2 \le \fl{M/8}$) or $g_1 = f_1 f_2$ ($f_1 \le \fl{M/8},\, f_2 \le \fl{M/7}$) with $g_2 \le \fl{M/9}$;
+  \item \texttt{five\_pairs}: when every $a \in A$ has two large primes $\ge 11$, applying the five-pair reduction of Proposition~\ref{prop:five-pairs} with backtracking over permutations of slots $6, 7, 8, 9$ for the four largest large primes dominating the residual tokens together with the small-prime factors ($\le 7$);
+  \item \texttt{terminal.py}: producing an explicit cumulative-GCD sequence $d_1, \ldots, d_s$ ($s \le 9$) satisfying Lemma~\ref{lem:cum-gcd}(iii).
+\end{enumerate}
+
+\begin{proposition}[Soundness of the Five Intermediate Resolution Methods]\label{prop:gap-methods}
+For every $M \in [513, 12\,347]$ and $7$-clique target $(M, P)$ generated above, passing any of the tests~\textup{(1)}--\textup{(5)} in \textup{\texttt{gap}} (\textup{\texttt{enumerate.cpp}} and \textup{\texttt{verify.py}}) guarantees $\tau(A, I) \le 9$ for every interval $I \subset \Z_{\ge 1}$ of length $M$.
+\end{proposition}
+
+\begin{proof}
+Methods~(1), (2), and~(5) follow from Lemma~\ref{lem:basic-tools}(ii), Lemma~\ref{lem:cum-gcd}(i) and~(iii), Lemma~\ref{lem:val-anchors} (with $B_0 = \emptyset$), and Theorem~\ref{thm:g6} ($g(6) \le 8$). For~(4), every element $a \in A$ carries exactly two large primes $p \ge 11$ satisfying $9p \le M < 7p^2$, so the proof of Proposition~\ref{prop:five-pairs} yields at most $5$ pairing slots covering $10$ of the $14$ large-prime tokens (using only the $91\,502$ connected multigraph checks, since $p \le \fl{M/9}$ and $p^2 > M/7$ already hold by eligibility), leaving $4$ residual tokens dominated termwise by the $4$ largest original large-prime tokens $w_1 \ge w_2 \ge w_3 \ge w_4$ as in Lemma~\ref{lem:cofactor-tail}(i); assigning them along with a valid four-bin partition of the small-prime factors into slots $6, 7, 8, 9$ (with capacities $\fl{M/k}$) covers $P$ in at most $5 + 4 = 9$ positions.
+
+Finally, for~\texttt{two\_moduli}~(3), let $a \ne b$ in $A$ be a qualifying pair and put $H_0 := P/(ab)$ (the product of the five elements in $A \setminus \{a, b\}$). Using $g(5) \le 6$ via Lemma~\ref{lem:basic-tools}(ii), cover $H_0$ by $B_0 \subseteq I$ with $|B_0| \le 6$. Because $\gcd(H_0 a, b) = \gcd(P/b, b) = g_2$ and $g_1 = \gcd(H_0, a)$:
+\begin{itemize}[leftmargin=1.8em, itemsep=2pt, topsep=2pt]
+  \item \emph{Case $(1+2)$:} $g_1 \le \fl{M/7}$ and $g_2 = f_1 f_2$ with $1 \le f_1 \le \fl{M/9}$, $1 \le f_2 \le \fl{M/8}$. Applying Lemma~\ref{lem:cum-gcd}(i) at budget $j = 7$ extends $B_0$ to $B_1 \subseteq I$ with $|B_1| \le 7$ and $H_1 := H_0 a \mid \prod_{x \in B_1} x$. Either $I \setminus B_1$ contains a fresh multiple $y \in M_b \setminus B_1$ (covering $P = H_1 b$ in $|B_1 \cup \{y\}| \le 8$ positions), or $M_b \subseteq B_1$; in the latter case, $B_1$ omits no multiple of $b$ in $I$, so $\operatorname{lcm}(H_1, b) \mid \prod_{x \in B_1} x$ and Lemma~\ref{lem:cum-gcd}(ii) (at $j = 8$, $t = 2$, $f_2 \le \fl{M/8}$, $f_1 \le \fl{M/9}$) appends fresh multiples of $f_2$ and $f_1$ to $B_1$ to pay $g_2 = H_1 b / \operatorname{lcm}(H_1, b)$ without double-counting any valuation already used in $B_1$, covering $P$ in at most $|B_1| + 2 \le 9$ positions.
+  \item \emph{Case $(2+1)$:} $g_1 = f_1 f_2$ with $1 \le f_1 \le \fl{M/8}$, $1 \le f_2 \le \fl{M/7}$, and $g_2 \le \fl{M/9}$. Either $I \setminus B_0$ contains a fresh multiple $y \in M_a \setminus B_0$ (covering $H_1 = H_0 a$ in $|B_0 \cup \{y\}| \le 7$ positions), or $M_a \subseteq B_0$ and Lemma~\ref{lem:cum-gcd}(ii) (at $j = 7$, $t = 2$, $f_2 \le \fl{M/7}$, $f_1 \le \fl{M/8}$) extends $B_0$ to $B_1$ covering $H_1$ in $|B_1| \le 8$ positions. Applying Lemma~\ref{lem:cum-gcd}(i) once more at budget $j = 9$ (since $|B_1| \le 8$ and $\gcd(H_1, b) = g_2 \le \fl{M/9}$) covers $P = H_1 b$ in at most $9$ positions. \qedhere
+\end{itemize}
+\end{proof}
 
 \begin{table}[htbp]
 \centering
 \small
+\caption{Resolution breakdown for $513 \le M \le 12\,347$ (\texttt{gap/verify.py})}
+\label{tab:gap}
+\vspace{4pt}
 \begin{tabular}{@{}lr@{}}
 \toprule
 Resolution method (deduplicated by target product per $M$) & Targets resolved \\
@@ -309,26 +625,30 @@ Explicit cumulative-GCD slot sequence (\texttt{terminal.py})          & $15\,358
 Total distinct targets                                         & $6\,957\,902$ \\
 \bottomrule
 \end{tabular}
-\caption{Resolution breakdown for $513 \le M \le 12\,347$ (\texttt{gap/verify.py}).}
-\label{tab:gap}
 \end{table}
 
-The fourth criterion applies only when every element has two large prime factors, exactly as in Section~\ref{sec:large}. The fifth criterion outputs the original $7$-tuple and verifies an explicit sequence $d_1, \ldots, d_s$ ($s \le 9$) satisfying Section~\ref{sec:tools}. For instance, the very first terminal row at $M = 516$ is
+All $15\,358$ terminal targets lie in $513 \le M \le 5\,809$ (none occur for $M > 5\,809$), and their explicit cumulative-GCD certificates are archived in \texttt{gap/terminal\_certificates.tsv.gz} and independently verified in arbitrary-precision Python arithmetic. For example, the very first terminal row at $M = 516$ is
 \[
   A = \{387, 425, 430, 459, 500, 510, 516\}, \qquad
   (d_1, \ldots, d_8) = (43, 43, 215, 375, 425, 289, 480, 486),
 \]
-where $\prod_{j=1}^8 d_j = \prod A$ and $\gcd(\prod_{i<j} d_i, d_j) \le \fl{516/j}$ for all $1 \le j \le 8$ (so $8$ positions even suffice here). All $15\,358$ terminal certificates are archived in \texttt{gap/terminal\_certificates.tsv.gz} and can be regenerated and verified from scratch.
+where $\prod_{j=1}^8 d_j = \prod A$ and $\gcd\bigl(\prod_{i < j} d_i, d_j\bigr) \le \fl{516/j}$ for $1 \le j \le 8$ (requiring only $8$ positions, formalized in Lean as \texttt{example\_M516\_coverable}).
 
-Combining Section~\ref{sec:small} ($M \le 512$), Section~\ref{sec:gap} ($513 \le M \le 12\,347$), and Sections~\ref{sec:large}--\ref{sec:multigraphs} ($M \ge 12\,348$), we conclude $\tau(A, I) \le 9$ for all $M \ge 8$ (note that seven distinct integers $\ge 2$ automatically force $M \ge 8$). Together with the explicit $9$-position witness in Section~\ref{sec:witness}, this establishes Theorem~\ref{thm:g7}: $g(7) = 9$.
+\begin{proof}[Proof of Theorem~\ref{thm:g7} ($g(7) = 9$)]
+Proposition~\ref{prop:witness} proves $g(7) \ge 9$. For the upper bound $g(7) \le 9$, Lemma~\ref{lem:basic}(i) reduces to positive intervals $I \subset \Z_{\ge 1}$, and Lemma~\ref{lem:basic}(ii) settles $M \le 9$. The remaining ranges are covered by Section~\ref{sec:small} ($10 \le M \le 512$, and Proposition~\ref{prop:high-primes} eliminating $p > M/9$ for all $M \ge 513$), Section~\ref{sec:gap} ($513 \le M \le 12\,347$), and Sections~\ref{sec:large}--\ref{sec:multigraphs} (Proposition~\ref{prop:five-pairs} for $M \ge 12\,348$). Hence $\tau(A, I) \le 9$ universally, so $g(7) = 9$.
+\end{proof}
 
-\section{Lean 4 Formalization}\label{sec:lean}
+\section{Lean 4 Formalization, Trust Boundary, and Reproducibility}\label{sec:lean}
 
-To independently audit all logical reductions, case splits, and algebraic bounds, the architecture of this proof has been formalized in Lean~4 (\texttt{v4.36.0}) with Mathlib4 (\texttt{v4.36.0}) inside \texttt{formalization/} ($8$ files, $5\,060$ lines; Table~\ref{tab:lean}). The entire project builds cleanly under \texttt{lake build} with zero occurrences of \texttt{sorry}, \texttt{admit}, \texttt{native\_decide}, or custom global axioms.
+To isolate and audit all logical reductions, case splits, and algebraic bounds independently of prose, the entire proof architecture has been formalized in Lean~4 (\texttt{v4.36.0}) with Mathlib4 (\texttt{v4.36.0}) in \texttt{formalization/} ($8$ Lean files, $5\,060$ lines; Table~\ref{tab:lean}). The project compiles cleanly via \texttt{lake build} with zero \texttt{sorry}, zero \texttt{admit}, zero \texttt{native\_decide}, and zero custom global \texttt{axiom} declarations.
 
 \begin{table}[htbp]
 \centering
 \small
+\setlength{\tabcolsep}{4pt}
+\caption{Modular structure of the Lean~4 formalization (\texttt{Erdos708.lean}, $7$-line root import, $5\,060$ lines total)}
+\label{tab:lean}
+\vspace{4pt}
 \begin{tabular}{@{}lrl@{}}
 \toprule
 Module (\texttt{Erdos708/}) & Lines & Key Proved Results \\
@@ -342,15 +662,48 @@ Module (\texttt{Erdos708/}) & Lines & Key Proved Results \\
 \texttt{Main.lean} & $226$ & \texttt{FiniteCertificates} assembly and main theorem \texttt{erdos\_708\_g7\_eq\_9} \\
 \bottomrule
 \end{tabular}
-\caption{Modular structure of the Lean~4 formalization (\texttt{Erdos708.lean}, $7$ lines root import, $5\,060$ lines total).}
-\label{tab:lean}
 \end{table}
 
-Two small-scale exhaustive checks embedded within Sections~\ref{sec:large}--\ref{sec:multigraphs} are discharged directly inside Lean's kernel via \texttt{decide}: all $792$ cofactor multisets in \texttt{cofactor\_792\_kernel\_check} (verifying the $4$-slot tail capacity table) and all positive partitions of $7$ in \texttt{partition\_sum\_ge\_five} (verifying $\sum_j t(e_j) \ge 5$). The final exported theorem \texttt{Erdos708.erdos\_708\_g7\_eq\_9} depends exclusively on Lean's standard core axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}), with all remaining external dependencies passed explicitly as two \texttt{Prop}-valued hypotheses: \texttt{SmallOrderInputs} ($g_+(3) \le 4, g_+(4) \le 5, g_+(5) \le 6$) and \texttt{FiniteCertificates} (the six large-scale computational searches reproduced bit-for-bit by \texttt{replay.py}).
+\stephead{Explicit trust boundary.}
+The top-level Lean theorem \texttt{Erdos708.erdos\_708\_g7\_eq\_9} has signature
+\begin{quote}
+\small\texttt{(hSmall : SmallOrderInputs) -> (hCert : FiniteCertificates) ->}\\
+\small\texttt{HasUpperBound 7 9 /\textbackslash{} \textasciitilde{} HasUpperBound 7 8}
+\end{quote}
+and \texttt{\#print axioms} confirms that it depends exclusively on Lean's standard core axioms \texttt{[propext, Classical.choice, Quot.sound]}. Every external assumption is isolated in two explicit \texttt{Prop}-valued structures:
+\begin{itemize}[leftmargin=1.8em, itemsep=2pt, topsep=2pt]
+  \item \texttt{SmallOrderInputs} (\texttt{SixBound.lean}): the three literature small-order bounds $g_+(3) \le 4$, $g_+(4) \le 5$, $g_+(5) \le 6$ from Tripodo~\cite{tripodo2026} (whereas $g_+(1) \le 1$, $g_+(2) \le 2$, $g(6) \le 8$, and $\neg g(7) \le 8$ are all proved internally in Lean).
+  \item \texttt{FiniteCertificates} (\texttt{Main.lean}): the six deterministic C++17/Python searches:
+  \begin{center}
+  \small\texttt{small\_six\_le\_eight},\quad \texttt{high\_prime\_group\_elim},\\
+  \small\texttt{small\_seven\_le\_nine},\quad \texttt{gap\_seven\_le\_nine},\\
+  \small\texttt{pair\_three\_bin\_intermediate},\quad \texttt{multigraph\_five\_pairs}.
+  \end{center}
+  Meanwhile, both finite enumerations embedded inside Sections~\ref{sec:large}--\ref{sec:multigraphs} are discharged directly inside Lean's kernel via \texttt{decide}: all $792$ cofactor multisets in \texttt{cofactor\_792\_kernel\_check} (axioms \texttt{[propext]}), and all partitions of $7$ in \texttt{partition\_sum\_ge\_five} (axioms \texttt{[propext, Quot.sound]}).
+\end{itemize}
+
+\stephead{Reproducibility and archived checksums.}
+The complete verification bundle is available at \url{https://github.com/huqingzhen8-lgtm/erdos-708-g7} (release \texttt{v1.1.0}). Requiring only Python~3.9+ (standard library) and a C++17 compiler supporting \texttt{unsigned \_\_int128}, running
+\begin{quote}
+\small\texttt{python3 replay.py}
+\end{quote}
+deterministically recompiles all C++17 binaries, re-runs every finite verification with zero floating-point arithmetic, and asserts bit-for-bit equality against the archived certificate files (matching SHA-256 digests below). Building and auditing the Lean~4 library requires
+\begin{quote}
+\small\texttt{cd formalization \&\& lake exe cache get \&\& lake build}
+\end{quote}
+Archived SHA-256 digests verified by \texttt{replay.py}:
+\begin{itemize}[leftmargin=1.8em, itemsep=2pt, topsep=2pt]
+  \item \texttt{finite/result512.txt}:\\
+  \small\texttt{b59294ecc05c7565897f268d34592e015cb5b51d9b10fc42be1e3ada4945b44f}
+  \item \texttt{gap/counts.csv}:\\
+  \small\texttt{3a4d1d3595a0a2ec1d9ed476143a6e006679f706924896278a14332bf2b496a7}
+  \item \texttt{gap/terminal\_certificates.tsv.gz} (decompressed text):\\
+  \small\texttt{6ba37827b31354e9709854a3729cc115369a21a928cc06efaddab45e31f51b59}
+\end{itemize}
 
 \section*{Acknowledgments and AI Disclosure}
 
-This repository was initiated, curated, and released by Qingzhen Hu. The proof strategy, C++17 and Python verification software, Lean~4 formalization, certificate generation, and English exposition were developed with AI assistance. All mathematical reductions can be verified line by line from the text and machine-checked in \texttt{formalization/}, and every finite search and explicit certificate is independently reproducible without floating-point arithmetic via \texttt{replay.py}. As noted above, this manuscript has not yet undergone independent third-party peer review.
+This work was initiated, curated, and released by Qingzhen Hu. In the spirit of transparency, the proof strategy, C++17 and Python verification software, Lean~4 formalization, certificate generation, and English exposition were developed with AI assistance. All mathematical reductions can be verified line by line from this manuscript and machine-checked in \texttt{formalization/}, and every finite search and explicit certificate is independently reproducible without floating-point arithmetic via \texttt{replay.py}. As noted above, this preprint and verification bundle have not yet undergone independent third-party peer review.
 
 \begin{thebibliography}{9}
 \small\raggedright
@@ -359,7 +712,10 @@ This repository was initiated, curated, and released by Qingzhen Hu. The proof s
 T.~F.~Bloom, \textit{Erd\H{o}s Problem \#708}, \url{https://www.erdosproblems.com/708} (originally posed in P.~Erd\H{o}s and J.~Sur\'anyi, \textit{Megjegyz\'esek egy versenyfeladathoz}, Matematikai Lapok \textbf{10} (1959), 39--48).
 
 \bibitem{tripodo2026}
-Tripodo, \textit{Theorem~1.6 and historical bounds on $g(1), \ldots, g(5)$}, \url{https://hexagonmath.org/2611.00694v1}.
+J.~Tripodo, \textit{Sharp finite cases of the Erd\H{o}s--Sur\'anyi interval-product problem: $g(4) = 5$ and $g(5) = 6$}, \url{https://hexagonmath.org/2611.00694v1}.
+
+\bibitem{chen2026}
+H.~Chen, \textit{Explicit upper bounds for the Erd\H{o}s--Sur\'anyi function $g(n)$}, Zenodo / GitHub repository \url{https://github.com/chy4pro/erdos-708-explicit-upper-bounds}, DOI \url{https://doi.org/10.5281/zenodo.22267395}.
 
 \bibitem{bergstrom2026}
 C.~Bergstr\"om, \textit{Exact Small-$n$ Values ($g(4) = 5, g(5) = 6, g(6) = 8$) and Constructive Lower Bounds ($g(7) \ge 9, g(8) \ge 11$) for Erd\H{o}s Problem 708}, Zenodo Preprint (November 2026), \url{https://doi.org/10.5281/zenodo.24366897}.
